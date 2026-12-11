@@ -1,6 +1,6 @@
 import { db } from "@ever-hust/db";
 import { referrals, referralCredits } from "@ever-hust/db";
-import { eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { NextResponse } from "next/server";
 import { requireSessionUser } from "../../../lib/get-session-user";
 import { applyRateLimit } from "../../../lib/rate-limit";
@@ -50,12 +50,28 @@ export async function GET(req: Request) {
 
     const creditsRow = credits[0];
 
-    // Find the user's referral code. If they have referrals, use the first
-    // one's code. Otherwise, generate a new code by creating a "self" referral
-    // entry that holds their code.
+    // The code the settings card shares is the user's oldest pending
+    // placeholder: a row with no referred email that this route creates.
+    // Redeeming a code credits its row, so once a friend has used it the user
+    // gets a new placeholder, and later friends are credited too. Invite rows
+    // (POST /api/referrals/invite) hold a code made for one email and are
+    // never returned as this code; a pending invite's code is on its own row.
+    const [placeholder] = await db
+      .select({ referralCode: referrals.referralCode })
+      .from(referrals)
+      .where(
+        and(
+          eq(referrals.referrerId, userId),
+          isNull(referrals.referredEmail),
+          eq(referrals.status, "pending"),
+        ),
+      )
+      .orderBy(asc(referrals.id))
+      .limit(1);
+
     let referralCode: string;
-    if (userReferrals.length > 0) {
-      referralCode = userReferrals[0]!.referralCode;
+    if (placeholder) {
+      referralCode = placeholder.referralCode;
     } else {
       // Generate a unique code, retrying on collision
       let code = generateReferralCode();
@@ -90,6 +106,15 @@ export async function GET(req: Request) {
         id: r.id,
         referredEmail: r.referredEmail,
         status: r.status,
+        // A pending invite's own code, so the card can show its link again
+        // after a reload (POST /invite returns it only once). Rows are the
+        // caller's own (referrerId above). Every other row gets null: a used
+        // code is no use to share, and the placeholder's code is the
+        // top-level referralCode.
+        referralCode:
+          r.referredEmail !== null && r.status === "pending"
+            ? r.referralCode
+            : null,
         creditAmount: r.creditAmount,
         createdAt: r.createdAt.toISOString(),
         completedAt: r.completedAt?.toISOString() ?? null,

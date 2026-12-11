@@ -92,6 +92,9 @@ describe("createCheckoutSession", () => {
       planId: "monthly",
       app: "hust",
     });
+    // Subscriptions are invoiced every period by Stripe itself, and Stripe
+    // rejects invoice_creation outside payment mode.
+    expect(args).not.toHaveProperty("invoice_creation");
   });
 
   it("uses the plan's stripePriceId for line items", async () => {

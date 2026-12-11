@@ -3,6 +3,7 @@
 export const maxDuration = 60;
 
 import { MAX_CHAT_PAYLOAD_CHARS } from "@/lib/constants";
+import { chatMessagePayloadChars } from "@/lib/chat-history-window";
 
 import { createOrchestratorStream, getModelWithSelection, getOrgAiConfig, mergeOrgConfig, ensureMonthlyGrant, getCreditBalance, type FallbackState } from "@ever-hust/ai";
 import type { ByokProviderId } from "@ever-hust/plugin";
@@ -20,6 +21,53 @@ import { chatRequestSchema } from "../../../../lib/api-schemas";
 import { applyRateLimit } from "../../../../lib/rate-limit";
 import { apiBadRequest, apiError, safeJsonParse } from "../../../../lib/api-response";
 import { messageLimitMessage, outOfCreditsMessage } from "../../../../lib/payments";
+
+type ChatPart = { type: string } & Record<string, unknown>;
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+// Cache breakpoints are provider request options. On the platform key a client-chosen
+// cache_control bills one-hour cache writes above the base price the credits meter, and
+// extra breakpoints can make the provider refuse the call, so only the server may set them.
+const CACHE_CONTROL_KEYS = new Set(["cache_control", "cacheControl"]);
+
+// JSON.parse keeps a "__proto__" key as an own property. Assigned with `obj[key] = value` it sets
+// the object's prototype instead, and the providers read `providerOptions.openrouter` (or
+// `.anthropic`) through that prototype, so a cache_control under it reached the request.
+const isDroppedKey = ([key]: [string, unknown]) =>
+  CACHE_CONTROL_KEYS.has(key) || key === "__proto__";
+
+// Provider metadata is { [provider]: { [option]: value } }. Keep everything but the cache keys
+// (reasoning signatures and details must go back to the provider unchanged). Object.fromEntries
+// defines own properties, so no key can set a prototype.
+function withoutCacheControl(metadata: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(metadata)
+      .filter((entry) => !isDroppedKey(entry))
+      .map(([provider, options]) => [
+        provider,
+        isPlainObject(options)
+          ? Object.fromEntries(Object.entries(options).filter((entry) => !isDroppedKey(entry)))
+          : options,
+      ]),
+  );
+}
+
+// convertToModelMessages turns a part's providerMetadata (a tool part's callProviderMetadata)
+// into providerOptions on the model message, so client parts must not choose them. The schema
+// already allows only text parts with a string text in a user message.
+function sanitizeChatPart(role: "user" | "assistant", part: ChatPart): ChatPart {
+  if (role === "user") return { type: part.type, text: part.text };
+  const { providerMetadata, callProviderMetadata, ...rest } = part;
+  if (part.type === "text") return rest;
+  const clean: ChatPart = rest;
+  if (isPlainObject(providerMetadata)) clean.providerMetadata = withoutCacheControl(providerMetadata);
+  if (isPlainObject(callProviderMetadata)) {
+    clean.callProviderMetadata = withoutCacheControl(callProviderMetadata);
+  }
+  return clean;
+}
 
 export async function POST(req: Request) {
   let user;
@@ -41,36 +89,34 @@ export async function POST(req: Request) {
     return apiBadRequest("Invalid request body", parsed.error.flatten());
   }
 
-  // A message's text lives in `content` (legacy) or in its text `parts` (AI SDK v6).
-  const messageText = (m: {
-    content?: string;
-    parts?: Array<{ type: string; [k: string]: unknown }>;
-  }): string =>
-    m.content ??
-    (m.parts ?? [])
-      .filter((p) => p.type === "text" && typeof p.text === "string")
-      .map((p) => p.text as string)
-      .join("");
-
-  // Guard against oversized payloads: individual messages are capped at 50K chars
-  // by the schema, but 100 messages × 50K = 5MB total. Cap aggregate at 500K chars
-  // (~500KB) to avoid excessive memory and token costs.
+  // Guard against oversized payloads: 100 messages of up to 200 parts each could
+  // otherwise carry megabytes. Cap the aggregate at 500K chars (~500KB) to avoid
+  // excessive memory and token costs. chatMessagePayloadChars measures the whole of what
+  // each message hands the model (parts, or the legacy content), and ChatPanel trims the
+  // history with the same measure (trimChatHistory), so only a newest turn that is too
+  // large by itself gets here.
   const totalChars = parsed.data.messages.reduce(
-    (sum, m) => sum + messageText(m).length,
+    (sum, m) => sum + chatMessagePayloadChars(m),
     0
   );
   if (totalChars > MAX_CHAT_PAYLOAD_CHARS) {
+    // limitType is what the chat panel keys on (lib/chat-error.ts) to show this message
+    // without a Retry, which would send the same messages again.
     return apiBadRequest(
-      "Total message content is too large. Please start a new conversation or remove older messages."
+      "Total message content is too large. Please start a new conversation or remove older messages.",
+      { limitType: "payload" },
     );
   }
 
   // Ensure every message has `parts` — the AI SDK's convertToModelMessages
   // accesses `message.parts.filter(...)` directly, so messages with only
   // `content` (no `parts`) would crash at runtime despite the `as UIMessage[]` cast.
+  // Each part is rebuilt without client-chosen provider options (sanitizeChatPart).
   const uiMessages = parsed.data.messages.map((m) => ({
     ...m,
-    parts: m.parts ?? (m.content ? [{ type: "text" as const, text: m.content }] : []),
+    parts: (m.parts ?? (m.content ? [{ type: "text", text: m.content }] : [])).map((p) =>
+      sanitizeChatPart(m.role, p),
+    ),
   })) as UIMessage[];
 
   try {

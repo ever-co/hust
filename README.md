@@ -5,7 +5,7 @@
 **An open agentic job-search platform that finds, evaluates and tailors your applications, then tracks every one from first search to signed offer.**
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![CI](https://github.com/ever-hust/ever-hust/actions/workflows/ci.yml/badge.svg)](https://github.com/ever-hust/ever-hust/actions/workflows/ci.yml)
+[![CI](https://github.com/ever-co/hust/actions/workflows/ci.yml/badge.svg)](https://github.com/ever-co/hust/actions/workflows/ci.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Made with TypeScript](https://img.shields.io/badge/Made_with-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Website](https://img.shields.io/badge/Website-hust.so-6E56CF)](https://hust.so)
@@ -73,7 +73,7 @@ The candidate journey, end to end: **find → evaluate → tailor → apply → 
 - 🌐 **Website** — https://hust.so
 - 📘 **Documentation** — https://docs.hust.so
 - 🚀 **Live App** — https://hust.so
-- 🧩 **Ever Jobs** (sourcing backend) — https://github.com/ever-jobs/ever-jobs
+- 🧩 **Ever Jobs** (sourcing backend) — https://github.com/ever-co/jobs
 - 🏢 **Ever Platform** — https://ever.co
 
 ## 💻 Demo, Cloud & Self-Hosting
@@ -292,7 +292,7 @@ Full documentation lives at **[docs.hust.so](https://docs.hust.so)**. In-repo re
 
 - 💬 **Discord** — https://discord.gg/zHVdHkDbnj
 - 🐦 **X / Twitter** — https://x.com
-- 🗣️ **GitHub Discussions** — https://github.com/ever-hust/ever-hust/discussions
+- 🗣️ **GitHub Discussions** — https://github.com/ever-co/hust/discussions
 - ✉️ **Email** — hust@ever.co
 
 ## 🔐 Security
@@ -313,7 +313,7 @@ Copyright © 2026 Ever Co. LTD.
 Because Hust is designed to be operated as a network service, the AGPL's §13 applies: if you
 run a modified version of Hust and let users interact with it over a network, you must make the
 **Complete Corresponding Source** of your modified version available to those users. The
-canonical source is published at **https://github.com/ever-hust/ever-hust**, and the running
+canonical source is published at **https://github.com/ever-co/hust**, and the running
 application exposes a "Source Code" link in its footer. This obligation remains even when
 white-label branding is enabled.
 
@@ -337,11 +337,11 @@ Ever Co. LTD.
 
 ## 💪 Thanks to our Contributors
 
-[![Contributors](https://contrib.rocks/image?repo=ever-hust/ever-hust)](https://github.com/ever-hust/ever-hust/graphs/contributors)
+[![Contributors](https://contrib.rocks/image?repo=ever-co/hust)](https://github.com/ever-co/hust/graphs/contributors)
 
 ## ⭐ Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=ever-hust/ever-hust&type=Date)](https://star-history.com/#ever-hust/ever-hust&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=ever-co/hust&type=Date)](https://star-history.com/#ever-co/hust&Date)
 
 ## ©️ Copyright
 

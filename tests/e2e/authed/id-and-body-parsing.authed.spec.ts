@@ -1,4 +1,5 @@
-import { test, expect } from "@playwright/test";
+// This `test` has a `request` that waits out a 429: every authed spec shares one rate-limit budget.
+import { test, expect } from "../helpers/rate-limit";
 
 test.use({ storageState: "tests/e2e/.auth/user.json" });
 
@@ -18,7 +19,9 @@ test.describe("Authenticated — ids and JSON bodies the database cannot take", 
     request,
   }) => {
     const list = await request.get("/api/user/applications");
+    expect(list.status(), "GET /api/user/applications").toBe(200);
     const apps = (await list.json()).applications as { id: number }[];
+    expect(apps.length, "seeded applications").toBeGreaterThan(0);
     const target = apps[0]!.id;
 
     const nullBody = await request.patch(`/api/user/applications/${target}`, {
@@ -50,5 +53,29 @@ test.describe("Authenticated — ids and JSON bodies the database cannot take", 
       data: "null",
     });
     expect(res.status()).toBe(400);
+  });
+});
+
+// limit and offset reach Postgres as LIMIT and OFFSET. A fractional value, or one past the bigint
+// range, failed there and came back as a 500.
+test.describe("Authenticated — list limit and offset the database cannot take", () => {
+  test("GET /api/user/recommended-jobs answers 400 for ?offset=1.5", async ({ request }) => {
+    const res = await request.get("/api/user/recommended-jobs?offset=1.5");
+    expect(res.status()).toBe(400);
+    expect((await res.json()).error).toBe("Invalid query parameters");
+  });
+
+  test("GET /api/user/applications answers 400 for ?offset=10000000000000000000", async ({
+    request,
+  }) => {
+    const res = await request.get("/api/user/applications?offset=10000000000000000000");
+    expect(res.status()).toBe(400);
+    expect((await res.json()).error).toBe("Invalid query parameters");
+  });
+
+  test("GET /api/user/funnel/history answers 400 for ?limit=1.5", async ({ request }) => {
+    const res = await request.get("/api/user/funnel/history?limit=1.5");
+    expect(res.status()).toBe(400);
+    expect((await res.json()).error).toBe("Invalid query parameters");
   });
 });
