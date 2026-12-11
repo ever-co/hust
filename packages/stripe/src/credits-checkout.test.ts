@@ -50,6 +50,24 @@ describe("createCreditCheckoutSession", () => {
     });
   });
 
+  it("asks Stripe for an invoice, stamped with the same metadata (a one-off payment gets none otherwise)", async () => {
+    mockPricesList.mockResolvedValue({ data: [{ id: "price_existing" }] });
+    await createCreditCheckoutSession({ ...base, packId: "large" });
+    const args = mockSessionCreate.mock.calls[0][0];
+    expect(args.mode).toBe("payment");
+    expect(args.invoice_creation).toEqual({
+      enabled: true,
+      invoice_data: {
+        metadata: { userId: "user_1", type: "credits", packId: "large", credits: "30000", app: "hust" },
+      },
+    });
+    // The seller's tax ID and footer come from the account's invoice settings.
+    expect(args.invoice_creation.invoice_data.account_tax_ids).toBeUndefined();
+    expect(args.invoice_creation.invoice_data.footer).toBeUndefined();
+    // The session's own metadata, which the webhook reads, is unchanged.
+    expect(args.metadata).toEqual(args.invoice_creation.invoice_data.metadata);
+  });
+
   it("searches for the credits product with Stripe's double-quoted syntax", async () => {
     mockPricesList.mockResolvedValue({ data: [] });
     mockProductsSearch.mockResolvedValue({ data: [{ id: "prod_found" }] });
