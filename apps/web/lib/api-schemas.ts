@@ -1,14 +1,21 @@
 import { z } from "zod";
 import { INT4_MAX } from "./id-param";
+import { MAX_MESSAGES_PER_REQUEST } from "./constants";
 
 // === Chat Route ===
+// The most messages one POST /api/ai/chat may carry. useChat holds the whole conversation,
+// so ChatPanel's transport sends only the newest ones (trimChatHistory in chat-history-window.ts).
+export { MAX_MESSAGES_PER_REQUEST };
+
 export const chatRequestSchema = z.object({
   messages: z
     .array(
       z
         .object({
           id: z.string(),
-          role: z.enum(["user", "assistant", "system"]),
+          // No "system": the AI SDK turns a system UI message into a system instruction,
+          // which would sit beside the base and org prompts. Only the server sets those.
+          role: z.enum(["user", "assistant"]),
           // AI SDK v6 UIMessages carry their text in `parts`, not `content` — the
           // `DefaultChatTransport` never sends `content`. Accept EITHER the legacy
           // `content` string OR v6 `parts`; the route normalises to `parts`.
@@ -21,9 +28,17 @@ export const chatRequestSchema = z.object({
             (Array.isArray(m.parts) && m.parts.length > 0),
           { message: "message must include non-empty content or parts" },
         )
+        // The chat client sends a user's words as text parts only. A file part would hand
+        // the model a URL or data: payload, so anything but text is refused.
+        .refine(
+          (m) =>
+            m.role !== "user" ||
+            (m.parts ?? []).every((p) => p.type === "text" && typeof p.text === "string"),
+          { message: "user messages may only contain text parts", path: ["parts"] },
+        )
     )
     .min(1)
-    .max(100),
+    .max(MAX_MESSAGES_PER_REQUEST),
 });
 
 // Strip HTML tags to prevent stored XSS (defense-in-depth; React also escapes output)
@@ -132,9 +147,30 @@ export const hiddenJobToggleSchema = z.object({
   jobId: z.number().int().positive().max(INT4_MAX),
 });
 
+// === List limit / offset / page (query parameters) ===
+// They reach Postgres as LIMIT and OFFSET (a page as `(page - 1) * limit`), which take only whole
+// numbers in the bigint range: `1.5` or `1e19` failed there and the route answered 500. Parse them
+// with these and answer 400 when the schema fails, before any query.
+
+/** `?limit=`: an integer from 1 to `max`, `fallback` when the parameter is missing. */
+export const limitQueryParam = (fallback: number, max: number) =>
+  z.coerce.number().int().min(1).max(max).default(fallback);
+
+/**
+ * `?offset=`: an integer from 0 to INT4_MAX, 0 when the parameter is missing. The cap is far
+ * past any page a client scrolls to (the jobs page asks for `(page - 1) * 25`).
+ */
+export const offsetQueryParam = z.coerce.number().int().min(0).max(INT4_MAX).default(0);
+
+/**
+ * `?page=`: an integer from 1 to INT4_MAX, 1 when the parameter is missing. The route turns it into
+ * the OFFSET `(page - 1) * limit`; INT4_MAX pages of 100 rows is still far inside bigint.
+ */
+export const pageQueryParam = z.coerce.number().int().min(1).max(INT4_MAX).default(1);
+
 // === Job Search Query Params ===
 export const jobSearchParamsSchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
+  page: pageQueryParam,
   limit: z.coerce.number().int().min(1).max(100).default(25),
   keywords: z.string().max(500).optional(),
   location: z.string().max(200).optional(),
@@ -150,6 +186,16 @@ export const jobSearchParamsSchema = z.object({
     .enum(["1", "3", "7", "14", "30"])
     .transform((v) => Number(v))
     .optional(),
+});
+
+// The user list routes answer 400 "Invalid query parameters" when these fail.
+export const recommendedJobsQuerySchema = z.object({
+  limit: limitQueryParam(25, 100),
+  offset: offsetQueryParam,
+});
+
+export const funnelHistoryQuerySchema = z.object({
+  limit: limitQueryParam(90, 365),
 });
 
 // === User Preferences (stored as JSONB, shared by multiple routes) ===
@@ -247,13 +293,13 @@ export const updateUserRoleSchema = z.object({
 });
 
 export const adminUsersQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
+  page: pageQueryParam,
   limit: z.coerce.number().int().positive().max(100).default(20),
   search: z.string().max(200).optional(),
 });
 
 export const adminJobsQuerySchema = z.object({
-  page: z.coerce.number().int().positive().default(1),
+  page: pageQueryParam,
   limit: z.coerce.number().int().positive().max(100).default(20),
   q: z.string().max(200).optional(),
 });

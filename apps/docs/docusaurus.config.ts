@@ -63,7 +63,7 @@ const config: Config = {
 					sidebarPath: './sidebarsPlatform.ts',
 					path: '../../docs/',
 					routeBasePath: '/',
-					editUrl: 'https://github.com/ever-hust/ever-hust/tree/develop/',
+					editUrl: 'https://github.com/ever-co/hust/tree/develop/',
 					// Keep internal working docs + machine-readable specs off the public site.
 					exclude: ['**/internal/**']
 				},
@@ -119,7 +119,7 @@ const config: Config = {
 					title: 'More',
 					items: [
 						{ label: 'Hust on GitHub', href: 'https://github.com/ever-hust' },
-						{ label: 'Ever Jobs (OSS engine)', href: 'https://github.com/ever-co/ever-jobs' }
+						{ label: 'Ever Jobs (OSS engine)', href: 'https://github.com/ever-co/jobs' }
 					]
 				}
 			],

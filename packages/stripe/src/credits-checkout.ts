@@ -86,6 +86,9 @@ export async function createCreditCheckoutSession({
   if (!pack) throw new Error(`Invalid credit pack: ${packId}`);
 
   const priceId = await ensureCreditPriceId(packId);
+  // app=hust: the Stripe account is shared by every Ever product, and the
+  // webhook only grants credits for a session that carries this marker.
+  const metadata = { userId, type: "credits", packId, credits: String(pack.credits), ...HUST_APP_MARKER };
 
   const session = await getStripe().checkout.sessions.create({
     mode: "payment",
@@ -96,9 +99,13 @@ export async function createCreditCheckoutSession({
     customer: stripeCustomerId ?? undefined,
     customer_email: stripeCustomerId ? undefined : email,
     client_reference_id: userId,
-    // app=hust: the Stripe account is shared by every Ever product, and the
-    // webhook only grants credits for a session that carries this marker.
-    metadata: { userId, type: "credits", packId, credits: String(pack.credits), ...HUST_APP_MARKER },
+    metadata,
+    // Stripe invoices subscriptions on its own, but a one-off payment gets an
+    // invoice only when the session asks for one. The seller's tax ID and the
+    // invoice footer come from the account's invoice settings, not from code.
+    // The webhook ignores the invoice.* events this adds (they carry no
+    // subscription); credits are still granted on checkout.session.completed.
+    invoice_creation: { enabled: true, invoice_data: { metadata } },
   });
 
   return { url: session.url, sessionId: session.id };

@@ -19,11 +19,14 @@ import { Input } from "@ever-hust/ui/input";
 import { Separator } from "@ever-hust/ui/separator";
 import { toast } from "sonner";
 import { APP_NAME } from "@ever-hust/utils";
+import { buildReferralLink } from "@/lib/referral-link";
 
 interface Referral {
   id: number;
   referredEmail: string | null;
   status: string;
+  /** Set only on a pending invite: the code its link carries. */
+  referralCode: string | null;
   creditAmount: number;
   createdAt: string;
   completedAt: string | null;
@@ -39,6 +42,13 @@ interface ReferralData {
   referralCode: string;
   referrals: Referral[];
   credits: ReferralCredits;
+}
+
+/** What POST /api/referrals/invite answers (201): a new code for that email. */
+interface ReferralInvite {
+  referralCode: string;
+  referralLink: string;
+  email: string;
 }
 
 function getStatusBadgeVariant(
@@ -68,7 +78,9 @@ function getStatusLabel(status: string): string {
 export function ReferralProgramCard() {
   const queryClient = useQueryClient();
   const [inviteEmail, setInviteEmail] = useState("");
-  const [copied, setCopied] = useState(false);
+  // The route sends no email, so the user passes this link on themselves.
+  const [lastInvite, setLastInvite] = useState<ReferralInvite | null>(null);
+  const [copiedLink, setCopiedLink] = useState<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout>>(null);
 
   useEffect(() => {
@@ -87,7 +99,7 @@ export function ReferralProgramCard() {
   });
 
   const inviteMutation = useMutation({
-    mutationFn: async (email: string) => {
+    mutationFn: async (email: string): Promise<ReferralInvite> => {
       const res = await fetch("/api/referrals/invite", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,9 +109,11 @@ export function ReferralProgramCard() {
         const errorData = (await res.json()) as { error?: string };
         throw new Error(errorData.error ?? "Failed to create invite");
       }
+      return (await res.json()) as ReferralInvite;
     },
-    onSuccess: (_data, email) => {
-      toast.success(`Referral invite created for ${email}`);
+    onSuccess: (invite) => {
+      setLastInvite(invite);
+      toast.success(`Invite link for ${invite.email} is ready to share`);
       setInviteEmail("");
       queryClient.invalidateQueries({ queryKey: ["referrals"] });
     },
@@ -110,41 +124,57 @@ export function ReferralProgramCard() {
 
   const referralLink =
     typeof window !== "undefined" && data
-      ? `${window.location.origin}/signup?ref=${data.referralCode}`
+      ? buildReferralLink(window.location.origin, data.referralCode)
       : "";
 
-  const handleCopy = useCallback(async () => {
-    if (!referralLink) return;
+  const copyLink = useCallback(async (link: string) => {
+    if (!link) return;
     try {
-      await navigator.clipboard.writeText(referralLink);
-      setCopied(true);
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(link);
       toast.success("Referral link copied to clipboard");
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopied(false), 2000);
+      copyTimerRef.current = setTimeout(() => setCopiedLink(null), 2000);
     } catch {
       toast.error("Failed to copy link");
     }
-  }, [referralLink]);
+  }, []);
 
-  const handleShare = useCallback(async () => {
-    if (!referralLink) return;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `Join ${APP_NAME}`,
-          text: `Check out ${APP_NAME} - an AI-powered job search platform! Sign up with my referral link and we both earn credits.`,
-          url: referralLink,
-        });
-      } catch (err) {
-        // User cancelled share — not an error
-        if (err instanceof Error && err.name !== "AbortError") {
-          toast.error("Failed to share");
+  const shareLink = useCallback(
+    async (link: string) => {
+      if (!link) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `Join ${APP_NAME}`,
+            // Only the referrer is credited when the friend redeems the code
+            // (api/referrals/redeem), so this promises the friend nothing.
+            text: `Check out ${APP_NAME} - an AI-powered job search platform! Sign up with my referral link.`,
+            url: link,
+          });
+        } catch (err) {
+          // User cancelled share — not an error
+          if (err instanceof Error && err.name !== "AbortError") {
+            toast.error("Failed to share");
+          }
         }
+      } else {
+        await copyLink(link);
       }
-    } else {
-      await handleCopy();
-    }
-  }, [referralLink, handleCopy]);
+    },
+    [copyLink],
+  );
+
+  const handleCopy = useCallback(
+    () => copyLink(referralLink),
+    [copyLink, referralLink],
+  );
+  const handleShare = useCallback(
+    () => shareLink(referralLink),
+    [shareLink, referralLink],
+  );
+  const copied = !!referralLink && copiedLink === referralLink;
+  const inviteCopied = !!lastInvite && copiedLink === lastInvite.referralLink;
 
   const handleInvite = useCallback(() => {
     const trimmed = inviteEmail.trim();
@@ -156,8 +186,9 @@ export function ReferralProgramCard() {
     inviteMutation.mutate(trimmed);
   }, [inviteEmail, inviteMutation]);
 
-  // Compute stats from referrals (exclude the placeholder entry without an email)
-  const sentInvites = data
+  // Compute stats from referrals (exclude the placeholder entry without an email).
+  // Each invite row is a link the user created: api/referrals/invite sends nothing.
+  const inviteLinksCreated = data
     ? data.referrals.filter((r) => r.referredEmail !== null).length
     : 0;
   const successfulReferrals = data
@@ -268,7 +299,8 @@ export function ReferralProgramCard() {
         <div>
           <p className="text-sm font-medium">Invite a Friend</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Enter an email address to generate a personalized invite link.
+            Enter your friend&apos;s email to create their own invite link. We
+            don&apos;t email it: copy or share it with them.
           </p>
           <div className="mt-2 flex gap-2">
             <Input
@@ -302,6 +334,47 @@ export function ReferralProgramCard() {
               Invite
             </Button>
           </div>
+          {lastInvite && (
+            <div className="mt-3">
+              <p className="text-xs text-muted-foreground">
+                Invite link for{" "}
+                <span className="font-medium text-foreground">
+                  {lastInvite.email}
+                </span>
+              </p>
+              <div className="mt-1.5 flex gap-2">
+                <Input
+                  readOnly
+                  value={lastInvite.referralLink}
+                  className="font-mono text-xs"
+                  onClick={() => copyLink(lastInvite.referralLink)}
+                  aria-label={`Invite link for ${lastInvite.email}`}
+                />
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => copyLink(lastInvite.referralLink)}
+                  aria-label={inviteCopied ? "Copied" : "Copy invite link"}
+                  className="shrink-0"
+                >
+                  {inviteCopied ? (
+                    <Check className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => shareLink(lastInvite.referralLink)}
+                  aria-label="Share invite link"
+                  className="shrink-0"
+                >
+                  <Share2 className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
 
         <Separator className="my-4" />
@@ -311,7 +384,8 @@ export function ReferralProgramCard() {
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <Send className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              {sentInvites} invite{sentInvites !== 1 ? "s" : ""} sent
+              {inviteLinksCreated} invite link
+              {inviteLinksCreated !== 1 ? "s" : ""} created
             </span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -324,7 +398,7 @@ export function ReferralProgramCard() {
         </div>
 
         {/* Referral List */}
-        {sentInvites > 0 && (
+        {inviteLinksCreated > 0 && (
           <>
             <Separator className="my-4" />
             <div>
@@ -332,29 +406,76 @@ export function ReferralProgramCard() {
               <div className="mt-2 space-y-2">
                 {data?.referrals
                   .filter((r) => r.referredEmail !== null)
-                  .map((referral) => (
-                    <div
-                      key={referral.id}
-                      className="flex items-center justify-between rounded-md border px-3 py-2"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm">
-                          {referral.referredEmail}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {new Date(referral.createdAt).toLocaleDateString()}
-                          {referral.creditAmount > 0 &&
-                            ` — ${referral.creditAmount} credits`}
-                        </p>
-                      </div>
-                      <Badge
-                        variant={getStatusBadgeVariant(referral.status)}
-                        className="ml-2 shrink-0 text-[10px]"
+                  .map((referral) => {
+                    // A pending invite keeps its link after a reload: GET
+                    // returns its code, so the user can still pass it on.
+                    const inviteLink =
+                      referral.status === "pending" &&
+                      referral.referralCode &&
+                      typeof window !== "undefined"
+                        ? buildReferralLink(
+                            window.location.origin,
+                            referral.referralCode,
+                          )
+                        : "";
+                    const rowCopied = !!inviteLink && copiedLink === inviteLink;
+                    return (
+                      <div
+                        key={referral.id}
+                        className="flex items-center justify-between rounded-md border px-3 py-2"
                       >
-                        {getStatusLabel(referral.status)}
-                      </Badge>
-                    </div>
-                  ))}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm">
+                            {referral.referredEmail}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground">
+                            {new Date(referral.createdAt).toLocaleDateString()}
+                            {referral.creditAmount > 0 &&
+                              ` — ${referral.creditAmount} credits`}
+                          </p>
+                          {inviteLink && (
+                            <p className="truncate font-mono text-[10px] text-muted-foreground">
+                              {inviteLink}
+                            </p>
+                          )}
+                        </div>
+                        <div className="ml-2 flex shrink-0 items-center gap-1">
+                          {inviteLink && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => copyLink(inviteLink)}
+                                aria-label={`Copy link for ${referral.referredEmail}`}
+                                className="h-7 w-7"
+                              >
+                                {rowCopied ? (
+                                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => shareLink(inviteLink)}
+                                aria-label={`Share link for ${referral.referredEmail}`}
+                                className="h-7 w-7"
+                              >
+                                <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              </Button>
+                            </>
+                          )}
+                          <Badge
+                            variant={getStatusBadgeVariant(referral.status)}
+                            className="shrink-0 text-[10px]"
+                          >
+                            {getStatusLabel(referral.status)}
+                          </Badge>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           </>
