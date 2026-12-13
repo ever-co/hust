@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { sentryIngestOrigin } from "@/lib/sentry-dsn";
 
 const protectedRoutes = ["/chat", "/dashboard", "/jobs", "/companies", "/inbox", "/profile", "/settings", "/applications", "/favorites", "/admin", "/organizations"];
 
@@ -30,6 +31,8 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
   // Next.js requires 'unsafe-inline' for styles and 'unsafe-eval' in dev.
   // In production, we use a stricter policy.
   const isProd = process.env.NODE_ENV === "production";
+  const sentryOrigin = sentryIngestOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
+  const sentryConnectSrc = sentryOrigin ? ` ${sentryOrigin}` : "";
   const cspDirectives = [
     "default-src 'self'",
     // Scripts: self + Next.js inline scripts (nonce not feasible with App Router streaming)
@@ -41,8 +44,11 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
     `img-src 'self' data: blob: https: https://maps.gstatic.com https://maps.googleapis.com${isProd ? "" : " http:"}`,
     // Fonts: self + Google Fonts CDN (fallback; next/font/google self-hosts)
     "font-src 'self' https://fonts.gstatic.com",
-    // Connect: self + Stripe + Supabase Realtime (browser-initiated connections only)
-    `connect-src 'self' https://api.stripe.com https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://maps.googleapis.com${isProd ? "" : " ws://localhost:* http://localhost:*"}`,
+    // Connect: self + Stripe + Supabase Realtime (browser-initiated connections only),
+    // and Sentry's ingest host when a DSN is set
+    `connect-src 'self' https://api.stripe.com https://*.supabase.co wss://*.supabase.co https://va.vercel-scripts.com https://maps.googleapis.com${sentryConnectSrc}${isProd ? "" : " ws://localhost:* http://localhost:*"}`,
+    // Workers: Sentry's session replay compresses its recording in a blob worker
+    ...(sentryOrigin ? ["worker-src 'self' blob:"] : []),
     // Frames: Stripe checkout + portal
     "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
     // Block all plugins (Flash, Java applets, etc.)
