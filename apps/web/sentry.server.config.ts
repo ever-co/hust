@@ -1,6 +1,7 @@
 // Sentry for the Node.js server. Loaded by register() in instrumentation.ts.
 import * as Sentry from "@sentry/nextjs";
 import { isLangfuseConfigured } from "@ever-hust/ai/langfuse-config";
+import { linkTokensIntegration } from "./lib/sentry-link-tokens";
 import { requestDataWithoutCredentials } from "./lib/sentry-request-data";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -24,6 +25,7 @@ if (dsn) {
 
     integrations: [
       requestDataWithoutCredentials(),
+      linkTokensIntegration(),
       Sentry.httpIntegration({
         // Next.js already traces incoming requests.
         disableIncomingRequestSpans: true,

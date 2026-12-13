@@ -59,17 +59,18 @@ async function main() {
 
   const server = createServer((request, response) => {
     const { method = "GET", url: path = "/", headers } = request;
+    const { pathname } = new URL(path, "http://localhost");
 
     // Next.js opens this span around a route.
-    void trace.getTracer("next.js").startActiveSpan(`${method} ${path}`, async (span) => {
+    void trace.getTracer("next.js").startActiveSpan(`${method} ${pathname}`, async (span) => {
       const question = await readBody(request);
       await askModel(question);
-      console.warn(`handled ${path}`);
+      console.warn(`handled ${pathname}`);
 
       await onRequestError(
-        new Error(`failed ${path}`),
+        new Error(`failed ${pathname}`),
         { path, method, headers },
-        { routerKind: "App Router", routePath: path, routeType: "route" },
+        { routerKind: "App Router", routePath: pathname, routeType: "route" },
       );
       span.end();
       response.writeHead(500).end();

@@ -149,6 +149,15 @@ describe("Sentry wiring", () => {
       });
     });
 
+    it.each(["nodejs", "edge"])("hides the tokens of our links on %s", async (runtime) => {
+      process.env.NEXT_RUNTIME = runtime;
+      await startServer();
+
+      expect(initOptions().integrations).toContainEqual(
+        expect.objectContaining({ name: "LinkTokens" }),
+      );
+    });
+
     it("reports the errors Next.js catches", async () => {
       const { onRequestError } = await startServer();
 

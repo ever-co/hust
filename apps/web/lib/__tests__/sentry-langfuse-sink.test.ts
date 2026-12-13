@@ -2,7 +2,8 @@
 /**
  * instrumentation.ts with the REAL Sentry, Langfuse and AI SDKs, against a local HTTP sink that
  * stands in for both services. A bump of any of them must keep this passing: Sentry gets the
- * error, Langfuse keeps its traces, and no chat text, user id, cookie or secret reaches Sentry.
+ * error, Langfuse keeps its traces, and no chat text, user id, cookie, secret or link token
+ * reaches Sentry.
  *
  * The server runs in a child process (observability-server.ts), because both SDKs patch Node
  * globally and would stay patched for the suites that share this worker.
@@ -16,6 +17,7 @@ import { gunzipSync } from "node:zlib";
 const REPO_ROOT = resolve(__dirname, "../../../..");
 const COOKIE = "better-auth.session_token=SESSION-SECRET";
 const CRON = "Bearer CRON-SECRET-VALUE";
+const LINK = "code=LINK-SECRET&callbackUrl=%2Forganizations%2Finvitations%2FLINK-SECRET";
 const RUN_TIMEOUT_MS = 60_000;
 
 type Received = { path: string; body: string };
@@ -100,7 +102,7 @@ async function runRequests(services: { sentry: boolean; langfuse: boolean }) {
   });
 
   for (const name of ["first", "second"]) {
-    await fetch(`http://127.0.0.1:${port}/${name}`, {
+    await fetch(`http://127.0.0.1:${port}/${name}?${LINK}`, {
       method: "POST",
       headers: { cookie: COOKIE, authorization: CRON },
       body: `CV-TEXT of ${name}`,
@@ -120,6 +122,8 @@ function expectOnlyTheErrors(sentry: string) {
   expect(sentry).not.toContain("user-4821");
   expect(sentry).not.toContain("SESSION-SECRET");
   expect(sentry).not.toContain("CRON-SECRET-VALUE");
+  expect(sentry).toContain("/first?code=[Filtered]");
+  expect(sentry).not.toContain("LINK-SECRET");
 }
 
 describe("Sentry next to Langfuse, with the real SDKs", () => {
