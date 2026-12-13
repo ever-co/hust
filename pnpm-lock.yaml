@@ -105,8 +105,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6
       '@novu/api':
-        specifier: ^3.11.0
-        version: 3.13.0
+        specifier: ^3.21.0
+        version: 3.21.0
       '@openrouter/ai-sdk-provider':
         specifier: ^2.2.3
         version: 2.2.3(ai@6.0.86(zod@3.25.76))(zod@3.25.76)
@@ -631,8 +631,8 @@ importers:
         specifier: workspace:*
         version: link:../../plugin
       '@novu/api':
-        specifier: ^3.11.0
-        version: 3.13.0
+        specifier: ^3.21.0
+        version: 3.21.0
     devDependencies:
       '@ever-hust/typescript-config':
         specifier: workspace:*
@@ -2222,8 +2222,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@novu/api@3.13.0':
-    resolution: {integrity: sha512-xsaepsSHGUH7xV245uARpV3ld9inwSGQJqutE1mxep1+K2ZjAq1AWAErc+IqJd03BjkFHT9YtywPCVaXmQpwnw==}
+  '@novu/api@3.21.0':
+    resolution: {integrity: sha512-6308uwY3V3WbC/CZOf6vpU6sDGMeKKMISarJD409m4BUe9+i75NNPQ+EWo+FP/9BlrcyjABcHMPC4bbDFpPYNg==}
 
   '@openrouter/ai-sdk-provider@2.2.3':
     resolution: {integrity: sha512-NovC+BaCfEeJwhToDrs8JeDYXXlJdEyz7lcxkjtyePSE4eoAKik872SyDK0MzXKcz8MRkv7XlNhPI6zz4TQp0g==}
@@ -9597,7 +9597,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.1
 
-  '@novu/api@3.13.0':
+  '@novu/api@3.21.0':
     dependencies:
       zod: 3.25.76
 
