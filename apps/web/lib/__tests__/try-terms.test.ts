@@ -3,6 +3,7 @@
  * page. The page names the Terms and the Privacy Policy, in every language the
  * app has, with a link to each.
  */
+import * as React from "react";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as en from "../../messages/en.json";
@@ -63,5 +64,15 @@ describe("the guest start page", () => {
       ["/terms", "Términos del servicio"],
       ["/privacy", "Política de privacidad"],
     ]);
+  });
+
+  it("drops the line when the session could not start and sign-in comes next", () => {
+    const state = jest
+      .spyOn(React, "useState")
+      .mockReturnValueOnce([true, jest.fn()]);
+    const html = renderToStaticMarkup(createElement(TryPage));
+    state.mockRestore();
+    expect(html).toContain("Taking you to sign in");
+    expect(linksOf(html)).toEqual([]);
   });
 });
