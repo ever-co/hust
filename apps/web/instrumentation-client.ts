@@ -1,5 +1,4 @@
-// Sentry configuration for the Next.js app
-// This file is auto-imported by @sentry/nextjs
+// Sentry for the browser. Next.js loads this file before the app starts.
 import * as Sentry from "@sentry/nextjs";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
@@ -46,3 +45,5 @@ if (dsn) {
     ],
   });
 }
+
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
