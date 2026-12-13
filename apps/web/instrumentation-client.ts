@@ -19,13 +19,13 @@ if (dsn) {
     replaysOnErrorSampleRate: 1.0,
 
     // Set environment
-    environment: process.env.NODE_ENV || "development",
+    environment: process.env.NODE_ENV,
 
     // Enable debug in development
     debug: process.env.NODE_ENV === "development",
 
     // Release tracking
-    release: process.env.NEXT_PUBLIC_APP_VERSION || "dev",
+    release: process.env.NEXT_PUBLIC_APP_VERSION ?? "dev",
 
     // Filter out known non-actionable errors
     beforeSend(event) {
