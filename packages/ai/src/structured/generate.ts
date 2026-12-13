@@ -1,6 +1,7 @@
 import { generateObject } from "ai";
 import type { LanguageModel } from "ai";
 import type { z } from "zod";
+import { aiTelemetry, type CallTelemetry } from "../telemetry";
 
 /**
  * Run a generation, validating its raw output against `schema`, retrying on validation
@@ -48,7 +49,7 @@ export interface GenerateValidatedOptions<TSchema extends z.ZodType> {
   /** Our own re-validation attempts on schema mismatch; default 2. */
   validationAttempts?: number;
   /** Langfuse / OTEL telemetry passthrough. */
-  telemetry?: { functionId?: string; metadata?: Record<string, unknown> };
+  telemetry?: CallTelemetry;
   /** Cancels the in-flight SDK call (forwarded as `abortSignal`) and stops further attempts. */
   abortSignal?: AbortSignal;
 }
@@ -87,13 +88,7 @@ export async function generateValidatedObject<TSchema extends z.ZodType>(
         schemaDescription,
         maxRetries,
         abortSignal,
-        experimental_telemetry: telemetry
-          ? {
-              isEnabled: true,
-              functionId: telemetry.functionId,
-              metadata: telemetry.metadata,
-            }
-          : undefined,
+        experimental_telemetry: telemetry && aiTelemetry(telemetry),
       } as any);
       return result.object;
     },
