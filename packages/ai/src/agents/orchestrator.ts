@@ -44,6 +44,7 @@ import {
 } from "../tools";
 import { checkSearchLimit, checkCoverLetterLimit } from "../rate-limit";
 import { getOrchestratorPrompt } from "../prompts";
+import { aiTelemetry } from "../telemetry";
 import { freeLimitGuidance } from "../payments";
 
 /** Maximum agentic tool-use steps the orchestrator may take per chat turn. */
@@ -134,8 +135,7 @@ export async function createOrchestratorStream({
         }
       : undefined,
     // Enable telemetry for Langfuse tracing (OTEL-based)
-    experimental_telemetry: {
-      isEnabled: true,
+    experimental_telemetry: aiTelemetry({
       functionId: "orchestrator-chat",
       metadata: {
         userId,
@@ -145,7 +145,7 @@ export async function createOrchestratorStream({
           ? { langfusePrompt: JSON.stringify(langfusePrompt) }
           : {}),
       },
-    },
+    }),
     tools: {
       searchJobs: {
         ...searchJobsTool,

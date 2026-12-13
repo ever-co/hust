@@ -1,5 +1,6 @@
 import { LangfuseClient } from "@langfuse/client";
 import { APP_NAME } from "@ever-hust/utils";
+import { isLangfuseConfigured } from "./langfuse-config";
 import { withPaymentsNote } from "./payments";
 
 /**
@@ -24,10 +25,7 @@ let langfuseClient: LangfuseClient | null = null;
 function getLangfuseClient(): LangfuseClient | null {
   if (langfuseClient) return langfuseClient;
 
-  const publicKey = process.env.LANGFUSE_PUBLIC_KEY;
-  const secretKey = process.env.LANGFUSE_SECRET_KEY;
-
-  if (!publicKey || !secretKey) {
+  if (!isLangfuseConfigured()) {
     return null;
   }
 
