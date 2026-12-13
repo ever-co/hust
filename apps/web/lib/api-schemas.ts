@@ -407,7 +407,7 @@ export type OrgAiConfig = z.infer<typeof orgAiConfigSchema>;
 
 // === Helper to safely parse and return 400 on failure ===
 export function parseBody<T>(
-  schema: z.ZodSchema<T>,
+  schema: z.ZodType<T>,
   data: unknown
 ): { success: true; data: T } | { success: false; error: string } {
   const result = schema.safeParse(data);
