@@ -4,9 +4,9 @@ import { createOrchestratorStream } from "./agents/orchestrator";
 import { generateValidatedObject } from "./structured/generate";
 import { aiTelemetry } from "./telemetry";
 
-jest.mock("./credits", () => ({ recordChatUsage: jest.fn(async () => 0) }));
+jest.mock("./credits", () => ({ recordChatUsage: () => Promise.resolve(0) }));
 jest.mock("./prompts", () => ({
-  getOrchestratorPrompt: async () => ({ text: "You are Hust.", langfusePrompt: null }),
+  getOrchestratorPrompt: () => Promise.resolve({ text: "You are Hust.", langfusePrompt: null }),
 }));
 
 const CV_TEXT = "Marie worked at Example Bakery for nine years";
@@ -46,7 +46,7 @@ function recordSpans() {
 
   const tracer = {
     startSpan,
-    startActiveSpan: (name: string, options: never, run: (span: unknown) => unknown) =>
+    startActiveSpan: (name: string, options: never, run: CallableFunction) =>
       run(startSpan(name, options)),
   };
 
@@ -58,14 +58,14 @@ function recordSpans() {
 
 async function runChatTurn() {
   const model = new MockLanguageModelV3({
-    doStream: async () => ({
+    doStream: {
       stream: convertArrayToReadableStream([
         { type: "text-start", id: "t" },
         { type: "text-delta", id: "t", delta: ANSWER_TEXT },
         { type: "text-end", id: "t" },
         { type: "finish", finishReason, usage },
       ]),
-    }),
+    },
   });
 
   const result = await createOrchestratorStream({
@@ -78,12 +78,12 @@ async function runChatTurn() {
 
 async function runStructuredCall() {
   const model = new MockLanguageModelV3({
-    doGenerate: async () => ({
+    doGenerate: {
       content: [{ type: "text", text: JSON.stringify({ advice: ANSWER_TEXT }) }],
       finishReason,
       usage,
       warnings: [],
-    }),
+    },
   });
 
   await generateValidatedObject({
