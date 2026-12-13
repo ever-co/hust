@@ -1,6 +1,8 @@
 // Sentry for the browser. Next.js loads this file before the app starts.
 import * as Sentry from "@sentry/nextjs";
 import { hideLabelsInBreadcrumb, hideLabelsInSpan } from "./lib/sentry-element-labels";
+import { linkTokensIntegration } from "./lib/sentry-link-tokens";
+import { recordingWithoutLinkTokens } from "./lib/sentry-recording";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -42,9 +44,10 @@ if (dsn) {
 
     // Integrations
     integrations: [
+      linkTokensIntegration(),
       // The pages show CVs, mail and chats: a recording keeps the layout and the clicks, and
       // every character becomes a "*". The SDK leaves `alt` out of its own list.
-      Sentry.replayIntegration({
+      recordingWithoutLinkTokens({
         maskAllText: true,
         maskAllInputs: true,
         maskAttributes: ["title", "placeholder", "aria-label", "alt"],

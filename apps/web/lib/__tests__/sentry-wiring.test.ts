@@ -16,7 +16,7 @@ jest.mock("@sentry/nextjs", () => ({
   SentryContextManager: FakeSentryContextManager,
   httpIntegration: (options: object) => ({ name: "Http", options }),
   requestDataIntegration: (options: object) => ({ name: "RequestData", options }),
-  replayIntegration: (options: object) => ({ name: "Replay", options }),
+  replayIntegration: (options: object) => ({ name: "Replay", options, _recordingOptions: {} }),
 }));
 jest.mock("@opentelemetry/sdk-node", () => ({
   NodeSDK: class {
@@ -147,6 +147,32 @@ describe("Sentry wiring", () => {
       expect(integrationOptions("RequestData")).toEqual({
         include: { cookies: false, headers: false },
       });
+    });
+
+    it.each(["nodejs", "edge"])("never sends headers with a trace on %s", async (runtime) => {
+      process.env.NEXT_RUNTIME = runtime;
+      await startServer();
+
+      const { hideRequestHeaders } = await import("../sentry-request-data");
+      expect(initOptions()).toMatchObject({ beforeSendTransaction: hideRequestHeaders });
+    });
+
+    it.each(["nodejs", "edge"])("hides the tokens of our links on %s", async (runtime) => {
+      process.env.NEXT_RUNTIME = runtime;
+      await startServer();
+
+      expect(initOptions().integrations).toContainEqual(
+        expect.objectContaining({ name: "LinkTokens" }),
+      );
+    });
+
+    it("hides the tokens of our links in the browser", async () => {
+      await import("../../instrumentation-client");
+
+      expect(initOptions().integrations).toContainEqual(
+        expect.objectContaining({ name: "LinkTokens" }),
+      );
+      expect(integrationOptions("Replay")).toHaveProperty("beforeAddRecordingEvent");
     });
 
     it("reports the errors Next.js catches", async () => {
