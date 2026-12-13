@@ -1,31 +1,31 @@
 import { linkTokensIntegration, withoutLinkTokens } from "../sentry-link-tokens";
 
-const SECRET = "5f0c2a9e-7b1d-4c3e-9a64-2d8f1b7e6c50";
+const TOKEN = "made-up-token";
 
 describe("withoutLinkTokens", () => {
   it.each([
-    [`/organizations/invitations/${SECRET}`, "/organizations/invitations/[Filtered]"],
+    [`/organizations/invitations/${TOKEN}`, "/organizations/invitations/[Filtered]"],
     [
-      `https://app.example.com/api/organizations/invitations/${SECRET}/accept`,
+      `https://app.example.com/api/organizations/invitations/${TOKEN}/accept`,
       "https://app.example.com/api/organizations/invitations/[Filtered]/accept",
     ],
     [
-      `/api/auth/reset-password/${SECRET}?callbackURL=%2Freset-password`,
+      `/api/auth/reset-password/${TOKEN}?callbackURL=%2Freset-password`,
       "/api/auth/reset-password/[Filtered]?callbackURL=%2Freset-password",
     ],
     [
-      `/login?callbackUrl=%2Forganizations%2Finvitations%2F${SECRET}&ref=a`,
+      `/login?callbackUrl=%2Forganizations%2Finvitations%2F${TOKEN}&ref=a`,
       "/login?callbackUrl=%2Forganizations%2Finvitations%2F[Filtered]&ref=a",
     ],
-    [`/reset-password?token=${SECRET}#top`, "/reset-password?token=[Filtered]#top"],
+    [`/reset-password?token=${TOKEN}#top`, "/reset-password?token=[Filtered]#top"],
     ["/verify-email?token=eyJh.eyJl.s-_g&callbackURL=/", "/verify-email?token=[Filtered]&callbackURL=/"],
     [
       "/api/inbox/oauth/google/callback?state=user.mac&code=4/0Ab_c&scope=mail",
       "/api/inbox/oauth/google/callback?state=[Filtered]&code=[Filtered]&scope=mail",
     ],
-    [`/login?next=%2Freset-password%3Ftoken%3D${SECRET}`, "/login?next=%2Freset-password%3Ftoken%3D[Filtered]"],
-    [`code=${SECRET}&scope=mail`, "code=[Filtered]&scope=mail"],
-    [`Failed to load "/reset-password?token=${SECRET}"`, 'Failed to load "/reset-password?token=[Filtered]"'],
+    [`/login?next=%2Freset-password%3Ftoken%3D${TOKEN}`, "/login?next=%2Freset-password%3Ftoken%3D[Filtered]"],
+    [`code=${TOKEN}&scope=mail`, "code=[Filtered]&scope=mail"],
+    [`Failed to load "/reset-password?token=${TOKEN}"`, 'Failed to load "/reset-password?token=[Filtered]"'],
   ])("cuts the token out of %s", (address, expected) => {
     expect(withoutLinkTokens(address)).toBe(expected);
   });
@@ -43,8 +43,8 @@ describe("withoutLinkTokens", () => {
   it("reaches every text of an event and keeps the rest", () => {
     const event = {
       level: "error",
-      request: { url: `https://app.example.com/reset-password?token=${SECRET}` },
-      breadcrumbs: [{ timestamp: 1.5, data: { from: `/organizations/invitations/${SECRET}` } }],
+      request: { url: `https://app.example.com/reset-password?token=${TOKEN}` },
+      breadcrumbs: [{ timestamp: 1.5, data: { from: `/organizations/invitations/${TOKEN}` } }],
     };
 
     expect(withoutLinkTokens(event)).toEqual({
@@ -66,12 +66,12 @@ describe("linkTokensIntegration", () => {
   }
 
   it("cleans the headers and the events of an envelope, and leaves packed content alone", () => {
-    const packed = new TextEncoder().encode(`/reset-password?token=${SECRET}`);
-    const text = `/reset-password?token=${SECRET}`;
+    const packed = new TextEncoder().encode(`/reset-password?token=${TOKEN}`);
+    const text = `/reset-password?token=${TOKEN}`;
     const envelope = [
-      { trace: { transaction: `/organizations/invitations/${SECRET}` } },
+      { trace: { transaction: `/organizations/invitations/${TOKEN}` } },
       [
-        [{ type: "event" }, { message: `/reset-password?token=${SECRET}` }],
+        [{ type: "event" }, { message: `/reset-password?token=${TOKEN}` }],
         [{ type: "attachment", length: packed.length }, packed],
         [{ type: "replay_recording", length: text.length }, text],
       ],
@@ -94,7 +94,7 @@ describe("linkTokensIntegration", () => {
     metadata.self = metadata;
     const event = {
       type: "replay_event",
-      urls: [`https://app.example.com/organizations/invitations/${SECRET}`],
+      urls: [`https://app.example.com/organizations/invitations/${TOKEN}`],
       sdkProcessingMetadata: metadata,
     };
 

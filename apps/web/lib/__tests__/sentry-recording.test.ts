@@ -7,8 +7,8 @@ jest.mock("@sentry/nextjs", () => {
   return jest.requireActual(join(sdk, "build/cjs/index.client.js"));
 });
 
-const SECRET = "5f0c2a9e-7b1d-4c3e-9a64-2d8f1b7e6c50";
-const ADDRESS = `https://app.example.com/organizations/invitations/${SECRET}`;
+const TOKEN = "made-up-token";
+const ADDRESS = `https://app.example.com/organizations/invitations/${TOKEN}`;
 const CLEAN_ADDRESS = "https://app.example.com/organizations/invitations/[Filtered]";
 
 const recording = recordingWithoutLinkTokens({ maskAllText: true });
