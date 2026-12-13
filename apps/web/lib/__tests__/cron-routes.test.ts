@@ -166,6 +166,17 @@ describe("request validation", () => {
     expect(runJobAlerts).toHaveBeenCalledWith(["daily", "twice_daily"], { windowEnd });
   });
 
+  it.each([
+    ["without seconds", (iso: string) => `${iso.slice(0, 16)}Z`],
+    ["with a +hh:mm offset", (iso: string) => `${iso.slice(0, 19)}+00:00`],
+  ])("job-alerts accepts a window end %s", async (_label, format) => {
+    mocked(runJobAlerts).mockResolvedValue({ sent: 1 });
+    const windowEnd = format(new Date(Date.now() - 60_000).toISOString());
+    const res = await post(jobAlertsRoute, { frequencies: ["daily"], windowEnd });
+    expect(res.status).toBe(200);
+    expect(runJobAlerts).toHaveBeenCalledWith(["daily"], { windowEnd });
+  });
+
   it("job-alerts without a window end leaves it to the work (the app clock)", async () => {
     mocked(runJobAlerts).mockResolvedValue({ sent: 0 });
     expect((await post(jobAlertsRoute, { frequencies: ["weekly"] })).status).toBe(200);

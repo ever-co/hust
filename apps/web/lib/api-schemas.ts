@@ -205,7 +205,9 @@ export const userPreferencesSchema = z.object({
   /** Desired salary range */
   salaryMin: z.number().int().min(0).max(10_000_000).optional(),
   salaryMax: z.number().int().min(0).max(10_000_000).optional(),
-  salaryCurrency: z.string().max(10).default("USD").optional(),
+  // No .default(): zod 4 fills it in for a missing key, so a save that leaves the currency out
+  // would overwrite the stored one.
+  salaryCurrency: z.string().max(10).optional(),
   /** Preferred industries */
   industries: z.array(z.string().max(200)).max(20).optional(),
   /** Role level (junior, mid, senior, lead, manager, executive) */
@@ -405,7 +407,7 @@ export type OrgAiConfig = z.infer<typeof orgAiConfigSchema>;
 
 // === Helper to safely parse and return 400 on failure ===
 export function parseBody<T>(
-  schema: z.ZodSchema<T>,
+  schema: z.ZodType<T>,
   data: unknown
 ): { success: true; data: T } | { success: false; error: string } {
   const result = schema.safeParse(data);

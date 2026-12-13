@@ -19,6 +19,8 @@ type Row = { id: string; role: string; content: string; createdAt: Date };
 
 let storedRows: Row[] = [];
 let sessionOwned = true;
+let savedIds: string[] = [];
+let sessionBumps = 0;
 
 jest.mock("drizzle-orm", () => ({
   eq: () => ({}),
@@ -66,6 +68,27 @@ jest.mock("@ever-hust/db", () => {
         return query;
       },
     }),
+    transaction: async (work: (tx: unknown) => unknown) =>
+      work({
+        insert: () => ({
+          values: (sent: Array<{ id: string }>) => ({
+            onConflictDoNothing: () => ({
+              returning: async () => {
+                const inserted = sent.filter((row) => !storedRows.some((stored) => stored.id === row.id));
+                savedIds = inserted.map((row) => row.id);
+                return inserted;
+              },
+            }),
+          }),
+        }),
+        update: () => ({
+          set: () => ({
+            where: async () => {
+              sessionBumps += 1;
+            },
+          }),
+        }),
+      }),
   };
   return { db, chatSessions, chatMessages };
 });
@@ -75,7 +98,7 @@ jest.mock("../get-session-user", () => ({
 }));
 jest.mock("../rate-limit", () => ({ applyRateLimit: () => null }));
 
-import { GET } from "../../app/api/chat/sessions/[id]/messages/route";
+import { GET, POST } from "../../app/api/chat/sessions/[id]/messages/route";
 import type { NextRequest } from "next/server";
 
 const START = Date.parse("2026-11-01T09:00:00.000Z");
@@ -164,5 +187,58 @@ describe("GET /api/chat/sessions/[id]/messages", () => {
     const { status } = await load();
 
     expect(status).toBe(404);
+  });
+});
+
+describe("POST /api/chat/sessions/[id]/messages", () => {
+  async function save(...ids: string[]): Promise<{ status: number; saved?: number }> {
+    const res = await POST(
+      new Request(`http://localhost/api/chat/sessions/${SESSION_ID}/messages`, {
+        method: "POST",
+        body: JSON.stringify({ messages: ids.map((id) => ({ id, role: "user", content: "Hi" })) }),
+      }) as unknown as NextRequest,
+      { params: Promise.resolve({ id: SESSION_ID }) },
+    );
+    const body = (await res.json()) as { saved?: number };
+    return { status: res.status, saved: body.saved };
+  }
+
+  beforeEach(() => {
+    storedRows = [];
+    savedIds = [];
+    sessionBumps = 0;
+    sessionOwned = true;
+  });
+
+  it.each([
+    ["a version 4 UUID", "0b6f3c8e-2f4d-4c1a-9a7e-5d3b2c1a0f9e"],
+    ["a UUID without a standard version or variant", "0b6f3c8e-2f4d-0c1a-1a7e-5d3b2c1a0f9e"],
+  ])("saves a message whose id is %s", async (_label, id) => {
+    expect(await save(id)).toEqual({ status: 200, saved: 1 });
+    expect(savedIds).toEqual([id]);
+    expect(sessionBumps).toBe(1);
+  });
+
+  it("saves only the new message when a save is sent again, and bumps the session once", async () => {
+    const stored = "0b6f3c8e-2f4d-4c1a-9a7e-5d3b2c1a0f9e";
+    const fresh = "1c7a4d9f-3a5e-4d2b-8b8f-6e4c3d2b1a0f";
+    storedRows = [{ ...rows(1)[0]!, id: stored }];
+
+    expect(await save(stored, fresh)).toEqual({ status: 200, saved: 1 });
+    expect(savedIds).toEqual([fresh]);
+    expect(sessionBumps).toBe(1);
+  });
+
+  it("leaves the session's time alone when every message was saved before", async () => {
+    const stored = "0b6f3c8e-2f4d-4c1a-9a7e-5d3b2c1a0f9e";
+    storedRows = [{ ...rows(1)[0]!, id: stored }];
+
+    expect(await save(stored)).toEqual({ status: 200, saved: 0 });
+    expect(sessionBumps).toBe(0);
+  });
+
+  it("answers 400 when the id is no UUID", async () => {
+    expect((await save("r1")).status).toBe(400);
+    expect(savedIds).toEqual([]);
   });
 });

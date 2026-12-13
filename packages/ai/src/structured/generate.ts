@@ -35,7 +35,7 @@ export async function runValidatedGeneration<T>(
     : new Error(`generation failed after ${max} attempt(s): ${String(lastError)}`);
 }
 
-export interface GenerateValidatedOptions<TSchema extends z.ZodTypeAny> {
+export interface GenerateValidatedOptions<TSchema extends z.ZodType> {
   model: LanguageModel;
   schema: TSchema;
   system?: string;
@@ -58,7 +58,7 @@ export interface GenerateValidatedOptions<TSchema extends z.ZodTypeAny> {
  * re-validated at our boundary with bounded retries on mismatch. This is the thin SDK
  * composition over {@link runValidatedGeneration}; the model retries to satisfy the schema.
  */
-export async function generateValidatedObject<TSchema extends z.ZodTypeAny>(
+export async function generateValidatedObject<TSchema extends z.ZodType>(
   opts: GenerateValidatedOptions<TSchema>,
 ): Promise<z.infer<TSchema>> {
   const {

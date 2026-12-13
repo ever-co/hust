@@ -9,6 +9,12 @@ export const cronCleanupSchema = z
   })
   .strict();
 
+/** ISO 8601 with an offset. The seconds may be left out, which zod 4's datetime() alone refuses. */
+const isoDateTimeWithOffset = z.union(
+  [z.iso.datetime({ offset: true }), z.iso.datetime({ offset: true, precision: -1 })],
+  "must be an ISO 8601 date-time with an offset",
+);
+
 /**
  * Body of `POST /api/cron/job-alerts`. `windowEnd` (ISO 8601 with an offset, e.g. `...Z`) is the
  * run's fixed window end: the Trigger task sends the schedule's fire time, or the run's creation
@@ -18,9 +24,7 @@ export const cronCleanupSchema = z
 export const cronJobAlertsSchema = z
   .object({
     frequencies: z.array(z.enum(["daily", "twice_daily", "weekly"])).min(1).max(3),
-    windowEnd: z
-      .string()
-      .datetime({ offset: true })
+    windowEnd: isoDateTimeWithOffset
       .superRefine((value, ctx) => {
         const problem = alertWindowEndProblem(new Date(value), new Date());
         if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, message: problem });
