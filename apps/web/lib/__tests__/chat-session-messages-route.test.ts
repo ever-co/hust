@@ -19,6 +19,7 @@ type Row = { id: string; role: string; content: string; createdAt: Date };
 
 let storedRows: Row[] = [];
 let sessionOwned = true;
+let savedIds: string[] = [];
 
 jest.mock("drizzle-orm", () => ({
   eq: () => ({}),
@@ -66,6 +67,16 @@ jest.mock("@ever-hust/db", () => {
         return query;
       },
     }),
+    transaction: async (work: (tx: unknown) => unknown) =>
+      work({
+        insert: () => ({
+          values: (inserted: Array<{ id: string }>) => {
+            savedIds = inserted.map((row) => row.id);
+            return { onConflictDoNothing: () => ({ returning: async () => inserted }) };
+          },
+        }),
+        update: () => ({ set: () => ({ where: async () => undefined }) }),
+      }),
   };
   return { db, chatSessions, chatMessages };
 });
@@ -75,7 +86,7 @@ jest.mock("../get-session-user", () => ({
 }));
 jest.mock("../rate-limit", () => ({ applyRateLimit: () => null }));
 
-import { GET } from "../../app/api/chat/sessions/[id]/messages/route";
+import { GET, POST } from "../../app/api/chat/sessions/[id]/messages/route";
 import type { NextRequest } from "next/server";
 
 const START = Date.parse("2026-11-01T09:00:00.000Z");
@@ -164,5 +175,36 @@ describe("GET /api/chat/sessions/[id]/messages", () => {
     const { status } = await load();
 
     expect(status).toBe(404);
+  });
+});
+
+describe("POST /api/chat/sessions/[id]/messages", () => {
+  async function save(id: string): Promise<number> {
+    const res = await POST(
+      new Request(`http://localhost/api/chat/sessions/${SESSION_ID}/messages`, {
+        method: "POST",
+        body: JSON.stringify({ messages: [{ id, role: "user", content: "Hi" }] }),
+      }) as unknown as NextRequest,
+      { params: Promise.resolve({ id: SESSION_ID }) },
+    );
+    return res.status;
+  }
+
+  beforeEach(() => {
+    savedIds = [];
+    sessionOwned = true;
+  });
+
+  it.each([
+    ["a version 4 UUID", "0b6f3c8e-2f4d-4c1a-9a7e-5d3b2c1a0f9e"],
+    ["a UUID without a standard version or variant", "0b6f3c8e-2f4d-0c1a-1a7e-5d3b2c1a0f9e"],
+  ])("saves a message whose id is %s", async (_label, id) => {
+    expect(await save(id)).toBe(200);
+    expect(savedIds).toEqual([id]);
+  });
+
+  it("answers 400 when the id is no UUID", async () => {
+    expect(await save("r1")).toBe(400);
+    expect(savedIds).toEqual([]);
   });
 });
