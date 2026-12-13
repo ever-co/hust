@@ -32,7 +32,8 @@ export const evaluateJobInput = z.object({
     .positive()
     .describe("The ID of the job to evaluate (from search results)."),
   weightOverride: z
-    .record(z.string(), z.number().min(0).max(100))
+    .object({})
+    .catchall(z.number().min(0).max(100))
     .optional()
     .describe(
       "Optional per-dimension weight overrides as percentages (e.g. boost 'comp' if pay matters most). Renormalized to 100; an invalid set falls back to defaults.",

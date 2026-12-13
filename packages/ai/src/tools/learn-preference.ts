@@ -22,7 +22,8 @@ export const learnPreferenceTool = tool({
     "remote, reputation, tech, speed, culture. Use when the user tells you what matters to them.",
   inputSchema: z.object({
     adjustments: z
-      .record(z.string(), z.number().min(0).max(100))
+      .object({})
+      .catchall(z.number().min(0).max(100))
       .describe("dimension key → weight percentage, e.g. { comp: 25, remote: 15 }"),
     userId: z.string().optional(),
   }),
