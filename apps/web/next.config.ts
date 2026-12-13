@@ -76,11 +76,11 @@ const analyzer = withBundleAnalyzer({
 
 const configWithIntl = withNextIntl(analyzer(nextConfig));
 
-// Wrap with Sentry so @sentry/nextjs auto-loads sentry.{client,server,edge}.config.ts
-// (they are otherwise orphaned) and instruments the build. The client/server SDK
-// initialises from NEXT_PUBLIC_SENTRY_DSN (baked as a build-arg). Source-map upload
-// only runs when SENTRY_AUTH_TOKEN is present in the build env; without it the SDK
-// still reports errors, upload is simply skipped. No DSN => Sentry stays a no-op.
+// withSentryConfig only prepares the build (release, debug ids, source maps). It does not start
+// Sentry: register() in instrumentation.ts loads sentry.{server,edge}.config.ts, and Next.js loads
+// instrumentation-client.ts in the browser. Each starts the SDK only when NEXT_PUBLIC_SENTRY_DSN
+// is set (baked as a build-arg). Source maps are uploaded only when SENTRY_AUTH_TOKEN is present
+// in the build env; without it the SDK still reports errors.
 export default withSentryConfig(configWithIntl, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,

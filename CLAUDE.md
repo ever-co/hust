@@ -216,6 +216,13 @@ ShadCN components in `packages/ui/src/` are imported as `@ever-hust/ui/<componen
 
 Langfuse tracing is set up via `apps/web/instrumentation.ts` (Next.js instrumentation hook). OTEL spans from the Vercel AI SDK are automatically sent to Langfuse when `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` are configured.
 
+Sentry starts only when `NEXT_PUBLIC_SENTRY_DSN` is set: `register()` in `instrumentation.ts` loads `sentry.server.config.ts` or `sentry.edge.config.ts` by `NEXT_RUNTIME`, and `instrumentation-client.ts` runs in the browser. `withSentryConfig` loads none of them. `proxy.ts` adds the DSN's host to the CSP `connect-src`, and the blob worker session replay needs.
+
+- **One tracer provider.** Sentry and Langfuse both want the global OpenTelemetry provider. With the Langfuse keys set it belongs to Langfuse, and Sentry reports server errors without performance traces (`skipOpenTelemetrySetup`). Without them Sentry traces 10% of requests.
+- **No prompts or answers in Sentry.** An AI SDK call that is traced passes `aiTelemetry(...)` (`packages/ai/src/telemetry.ts`) as `experimental_telemetry`; it records inputs and outputs only for Langfuse. Never set `recordInputs: false` in Sentry's own AI integration instead: it writes the value back into the call, which can blank Langfuse too, and it does nothing on the bundled `ai` package.
+- **No cookies, headers or request bodies in Sentry.** The SDK attaches them to server errors by default, with the session cookie and `CRON_SECRET` in clear. `requestDataWithoutCredentials()` (`apps/web/lib/sentry-request-data.ts`) and `maxIncomingRequestBodySize: "none"` turn that off. Do not reach for the SDK's `dataCollection` option: setting any part of it switches every unset part on.
+- **No `sentry-trace` header on our own API calls** (`tracePropagationTargets: []` in the browser): the server would adopt the browser's 10% sampling, and Langfuse would lose the other chats.
+
 ### Environment & Startup
 
 - **`.env.example`** — Reference file listing all environment variables with descriptions. Copy to `.env.local` to get started.
