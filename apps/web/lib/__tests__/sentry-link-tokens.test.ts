@@ -55,6 +55,26 @@ describe("withoutLinkTokens", () => {
   });
 });
 
+describe("withoutLinkTokens on data that JSON cannot hold", () => {
+  it("writes a bigint as text", () => {
+    const event = { tags: { id: 10n }, message: `/reset-password?token=${TOKEN}` };
+
+    expect(withoutLinkTokens(event)).toEqual({
+      tags: { id: "10" },
+      message: "/reset-password?token=[Filtered]",
+    });
+  });
+
+  it("cuts an object that contains itself", () => {
+    const route: Record<string, unknown> = { path: `/organizations/invitations/${TOKEN}` };
+    route.parent = route;
+
+    expect(withoutLinkTokens({ route })).toEqual({
+      route: { path: "/organizations/invitations/[Filtered]", parent: "[Circular]" },
+    });
+  });
+});
+
 describe("linkTokensIntegration", () => {
   type Listener = (data: unknown) => void;
 

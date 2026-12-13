@@ -15,9 +15,25 @@ const IN_PATH = new RegExp(`(${TOKEN_PATHS}${SLASH})[^"\\\\\\s/?#&%[\\]]+`, "gi"
 // `"` opens a query that stands alone, as in Sentry's `query_string`.
 const IN_QUERY = /((?:[?&"]|%3F|%26)(?:token|code|state)(?:=|%3D))[^"\\\s&#]+/gi;
 
+/** Makes JSON of anything. An error thrown here would cost us the report it is about. */
+function toJson(data: unknown): string {
+  try {
+    return JSON.stringify(data);
+  } catch {
+    const seen = new WeakSet<object>();
+    return JSON.stringify(data, (_key, value: unknown) => {
+      if (typeof value === "bigint") return String(value);
+      if (typeof value !== "object" || value === null) return value;
+      if (seen.has(value)) return "[Circular]";
+      seen.add(value);
+      return value;
+    });
+  }
+}
+
 /** A copy of something Sentry is about to send as JSON, with the tokens of our links cut out. */
 export function withoutLinkTokens<T>(data: T): T {
-  const json = JSON.stringify(data);
+  const json = toJson(data);
   const clean = json.replace(IN_PATH, "$1[Filtered]").replace(IN_QUERY, "$1[Filtered]");
   return JSON.parse(clean);
 }
