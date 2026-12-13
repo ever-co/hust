@@ -222,6 +222,7 @@ Sentry starts only when `NEXT_PUBLIC_SENTRY_DSN` is set: `register()` in `instru
 - **No prompts or answers in Sentry.** An AI SDK call that is traced passes `aiTelemetry(...)` (`packages/ai/src/telemetry.ts`) as `experimental_telemetry`; it records inputs and outputs only for Langfuse. Never set `recordInputs: false` in Sentry's own AI integration instead: it writes the value back into the call, which can blank Langfuse too, and it does nothing on the bundled `ai` package.
 - **No cookies, headers or request bodies in Sentry.** The SDK attaches them to server errors by default, with the session cookie and `CRON_SECRET` in clear. `requestDataWithoutCredentials()` (`apps/web/lib/sentry-request-data.ts`) and `maxIncomingRequestBodySize: "none"` turn that off. Do not reach for the SDK's `dataCollection` option: setting any part of it switches every unset part on.
 - **No `sentry-trace` header on our own API calls** (`tracePropagationTargets: []` in the browser): the server would adopt the browser's 10% sampling, and Langfuse would lose the other chats.
+- **Error screens report through `useReportError`** (`apps/web/hooks/use-report-error.ts`). React counts an error caught by an `error.tsx` or a `global-error.tsx` as handled, so the browser SDK does not see it. The hook skips an error with a `digest`: it was thrown on the server, where `onRequestError` already reported it. `error-screens-report.test.ts` fails when a screen does not use the hook.
 
 ### Environment & Startup
 
