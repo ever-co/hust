@@ -76,6 +76,9 @@
     "signInWith": "Sign in with {provider}",
     "welcomeBack": "Welcome back!"
   },
+  "try": {
+    "terms": "By starting, you agree to our <terms>Terms of Service</terms> and acknowledge our <privacy>Privacy Policy</privacy>."
+  },
   "landing": {
     "heroTitle": "Your AI-Powered Job Search Assistant",
     "heroSubtitle": "Find your dream job with the help of AI. Smart search, salary insights, and personalized recommendations.",
