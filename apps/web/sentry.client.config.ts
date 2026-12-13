@@ -2,39 +2,47 @@
 // This file is auto-imported by @sentry/nextjs
 import * as Sentry from "@sentry/nextjs";
 
-Sentry.init({
-  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
-  // Performance Monitoring
-  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
+if (dsn) {
+  Sentry.init({
+    dsn,
 
-  // Session Replay — only in production
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 1.0,
+    // Performance Monitoring
+    tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
 
-  // Set environment
-  environment: process.env.NODE_ENV || "development",
+    // Keep the browser's trace off the API calls: the server would take it over, and Langfuse
+    // would lose every chat the browser did not sample and merge the rest into one trace per page.
+    tracePropagationTargets: [],
 
-  // Enable debug in development
-  debug: process.env.NODE_ENV === "development",
+    // Session Replay — only in production
+    replaysSessionSampleRate: 0.1,
+    replaysOnErrorSampleRate: 1.0,
 
-  // Release tracking
-  release: process.env.NEXT_PUBLIC_APP_VERSION || "dev",
+    // Set environment
+    environment: process.env.NODE_ENV || "development",
 
-  // Filter out known non-actionable errors
-  beforeSend(event) {
-    // Ignore ResizeObserver loop errors (browser noise)
-    if (event.message?.includes("ResizeObserver loop")) {
-      return null;
-    }
-    return event;
-  },
+    // Enable debug in development
+    debug: process.env.NODE_ENV === "development",
 
-  // Integrations
-  integrations: [
-    Sentry.replayIntegration({
-      maskAllText: false,
-      blockAllMedia: false,
-    }),
-  ],
-});
+    // Release tracking
+    release: process.env.NEXT_PUBLIC_APP_VERSION || "dev",
+
+    // Filter out known non-actionable errors
+    beforeSend(event) {
+      // Ignore ResizeObserver loop errors (browser noise)
+      if (event.message?.includes("ResizeObserver loop")) {
+        return null;
+      }
+      return event;
+    },
+
+    // Integrations
+    integrations: [
+      Sentry.replayIntegration({
+        maskAllText: false,
+        blockAllMedia: false,
+      }),
+    ],
+  });
+}
