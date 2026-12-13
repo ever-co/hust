@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@ever-hust/ui/button";
 import { AlertTriangle, RefreshCcw, Building2 } from "lucide-react";
+import { useReportError } from "@/hooks/use-report-error";
 
 export default function OrganizationDetailError({
   error,
@@ -12,6 +13,8 @@ export default function OrganizationDetailError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useReportError(error);
+
   useEffect(() => {
     console.error("Organization detail error:", error);
   }, [error]);
