@@ -28,9 +28,9 @@ jest.mock("better-auth/api", () => nodeCreateRequire(__filename)("better-auth/ap
 jest.mock("better-auth/plugins", () => nodeCreateRequire(__filename)("better-auth/plugins"));
 // The real adapter, which also keeps the config index.ts hands it (the model -> table map).
 jest.mock("better-auth/adapters/drizzle", () => {
-  const real = nodeCreateRequire(__filename)("better-auth/adapters/drizzle") as {
-    drizzleAdapter: (db: unknown, config: unknown) => unknown;
-  };
+  const real = nodeCreateRequire(__filename)(
+    "better-auth/adapters/drizzle",
+  ) as { drizzleAdapter: (db: unknown, config: unknown) => unknown };
   const configs: unknown[] = [];
   return {
     configs,
