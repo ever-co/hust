@@ -13,7 +13,7 @@
   "dependencies": {
     "@openrouter/ai-sdk-provider": "^2.2.3",
     "@ever-hust/plugin": "workspace:*",
-    "ai": "^6.0.86"
+    "ai": "^6.0.347"
   },
   "devDependencies": {
     "@ever-hust/typescript-config": "workspace:*",

@@ -12,8 +12,8 @@
     "check-types": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.44",
-    "@ai-sdk/react": "^3.0.88",
+    "@ai-sdk/anthropic": "^3.0.148",
+    "@ai-sdk/react": "^3.0.350",
     "@ever-hust/ai": "workspace:*",
     "@ever-hust/auth": "workspace:*",
     "@ever-hust/cv-parser": "workspace:*",
@@ -64,7 +64,7 @@
     "@upstash/redis": "^1.36.2",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^1.3.1",
-    "ai": "^6.0.86",
+    "ai": "^6.0.347",
     "better-auth": "^1.7.28",
     "drizzle-orm": "^0.45.4",
     "imapflow": "^1.7.8",
