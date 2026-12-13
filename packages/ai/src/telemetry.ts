@@ -7,18 +7,15 @@ export type CallTelemetry = Pick<TelemetrySettings, "functionId" | "metadata">;
 /**
  * `experimental_telemetry` for an AI SDK call.
  *
- * Prompts and answers carry CVs, mail and chat text, so they go on the spans only when
- * Langfuse collects them. Without Langfuse the spans go to Sentry (when it has a DSN),
- * which must never receive that text. With Langfuse, Sentry gets no spans at all
- * (apps/web/sentry.server.config.ts).
+ * Prompts and answers carry CVs, mail and chat text, and the metadata says whose they are.
+ * They go on the spans only when Langfuse collects them. Without Langfuse the spans go to
+ * Sentry (when it has a DSN), which gets the feature's name and the timing. With Langfuse,
+ * Sentry gets no spans at all (apps/web/sentry.server.config.ts).
  */
-export function aiTelemetry(call: CallTelemetry): TelemetrySettings {
-  const recordContent = isLangfuseConfigured();
+export function aiTelemetry({ functionId, metadata }: CallTelemetry): TelemetrySettings {
+  if (!isLangfuseConfigured()) {
+    return { isEnabled: true, recordInputs: false, recordOutputs: false, functionId };
+  }
 
-  return {
-    isEnabled: true,
-    recordInputs: recordContent,
-    recordOutputs: recordContent,
-    ...call,
-  };
+  return { isEnabled: true, recordInputs: true, recordOutputs: true, functionId, metadata };
 }

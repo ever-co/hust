@@ -43,7 +43,7 @@ async function askModel(question: string) {
     model,
     schema: z.object({ advice: z.string() }),
     prompt: question,
-    telemetry: { functionId: "career-advisor" },
+    telemetry: { functionId: "career-advisor", metadata: { userId: "user-4821" } },
   });
 }
 
