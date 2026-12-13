@@ -178,6 +178,7 @@ describe("Sentry wiring", () => {
 
       expect(integrationOptions("Replay")).toMatchObject({
         maskAllText: true,
+        maskAllInputs: true,
         maskAttributes: expect.arrayContaining(["title", "placeholder", "aria-label", "alt"]),
       });
     });

@@ -46,6 +46,7 @@ if (dsn) {
       // every character becomes a "*". The SDK leaves `alt` out of its own list.
       Sentry.replayIntegration({
         maskAllText: true,
+        maskAllInputs: true,
         maskAttributes: ["title", "placeholder", "aria-label", "alt"],
         blockAllMedia: false,
       }),
