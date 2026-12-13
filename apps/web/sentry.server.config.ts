@@ -2,7 +2,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { isLangfuseConfigured } from "@ever-hust/ai/langfuse-config";
 import { linkTokensIntegration } from "./lib/sentry-link-tokens";
-import { requestDataWithoutCredentials } from "./lib/sentry-request-data";
+import { hideRequestHeaders, requestDataWithoutCredentials } from "./lib/sentry-request-data";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -35,6 +35,8 @@ if (dsn) {
         maxIncomingRequestBodySize: "none",
       }),
     ],
+
+    beforeSendTransaction: hideRequestHeaders,
 
     // Set environment
     environment: process.env.NODE_ENV || "development",

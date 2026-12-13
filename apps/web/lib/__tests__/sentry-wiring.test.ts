@@ -149,6 +149,14 @@ describe("Sentry wiring", () => {
       });
     });
 
+    it.each(["nodejs", "edge"])("never sends headers with a trace on %s", async (runtime) => {
+      process.env.NEXT_RUNTIME = runtime;
+      await startServer();
+
+      const { hideRequestHeaders } = await import("../sentry-request-data");
+      expect(initOptions()).toMatchObject({ beforeSendTransaction: hideRequestHeaders });
+    });
+
     it.each(["nodejs", "edge"])("hides the tokens of our links on %s", async (runtime) => {
       process.env.NEXT_RUNTIME = runtime;
       await startServer();
