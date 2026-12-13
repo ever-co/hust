@@ -11,6 +11,7 @@ jest.mock("./prompts", () => ({
 
 const CV_TEXT = "Marie worked at Example Bakery for nine years";
 const ANSWER_TEXT = "Lead with the nine years at the bakery";
+const USER_ID = "user-4821";
 
 const usage = {
   inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
@@ -71,7 +72,7 @@ async function runChatTurn() {
   const result = await createOrchestratorStream({
     model,
     messages: [{ role: "user", content: CV_TEXT }],
-    userId: "user-1",
+    userId: USER_ID,
   });
   await result.consumeStream();
 }
@@ -90,7 +91,7 @@ async function runStructuredCall() {
     model,
     schema: z.object({ advice: z.string() }),
     prompt: CV_TEXT,
-    telemetry: { functionId: "career-advisor", metadata: { userId: "user-1" } },
+    telemetry: { functionId: "career-advisor", metadata: { userId: USER_ID } },
   });
 }
 
@@ -118,28 +119,30 @@ describe("AI call telemetry", () => {
     { name: "a structured call", run: runStructuredCall, functionId: "career-advisor" },
   ];
 
-  it.each(calls)("keeps the text of $name off the spans without Langfuse", async (call) => {
+  it.each(calls)("keeps text and user of $name off the spans without Langfuse", async (call) => {
     const spans = recordSpans();
     await call.run();
 
     expect(spans()).toContain(call.functionId);
     expect(spans()).not.toContain(CV_TEXT);
     expect(spans()).not.toContain(ANSWER_TEXT);
+    expect(spans()).not.toContain(USER_ID);
   });
 
-  it.each(calls)("keeps the text of $name on the spans for Langfuse", async (call) => {
+  it.each(calls)("keeps text and user of $name on the spans for Langfuse", async (call) => {
     configureLangfuse();
     const spans = recordSpans();
     await call.run();
 
     expect(spans()).toContain(CV_TEXT);
     expect(spans()).toContain(ANSWER_TEXT);
+    expect(spans()).toContain(USER_ID);
   });
 
   it("records nothing when only one Langfuse key is set", () => {
     process.env.LANGFUSE_PUBLIC_KEY = "pk-test";
 
-    const telemetry = aiTelemetry({ functionId: "x" });
+    const telemetry = aiTelemetry({ functionId: "x", metadata: { userId: USER_ID } });
 
     expect(telemetry).toEqual({
       isEnabled: true,

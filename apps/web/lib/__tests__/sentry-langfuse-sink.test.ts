@@ -2,7 +2,7 @@
 /**
  * instrumentation.ts with the REAL Sentry, Langfuse and AI SDKs, against a local HTTP sink that
  * stands in for both services. A bump of any of them must keep this passing: Sentry gets the
- * error, Langfuse keeps its traces, and no chat text, cookie or secret reaches Sentry.
+ * error, Langfuse keeps its traces, and no chat text, user id, cookie or secret reaches Sentry.
  *
  * The server runs in a child process (observability-server.ts), because both SDKs patch Node
  * globally and would stay patched for the suites that share this worker.
@@ -117,6 +117,7 @@ function expectOnlyTheErrors(sentry: string) {
   expect(sentry).toContain('"value":"failed /first"');
   expect(sentry).toContain('"value":"failed /second"');
   expect(sentry).not.toContain("CV-TEXT");
+  expect(sentry).not.toContain("user-4821");
   expect(sentry).not.toContain("SESSION-SECRET");
   expect(sentry).not.toContain("CRON-SECRET-VALUE");
 }
@@ -144,6 +145,7 @@ describe("Sentry next to Langfuse, with the real SDKs", () => {
       expect(new Set(requests.map(({ traceId }) => traceId)).size).toBe(2);
       expect(JSON.stringify(generations[0])).toContain("CV-TEXT of first");
       expect(JSON.stringify(generations[0])).toContain("answer to CV-TEXT of first");
+      expect(JSON.stringify(generations[0])).toContain("user-4821");
     },
     RUN_TIMEOUT_MS,
   );
