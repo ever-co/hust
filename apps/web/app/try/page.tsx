@@ -51,7 +51,7 @@ function TryFlow() {
   }, [params, router]);
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
       <div
         className="h-10 w-10 animate-spin rounded-full border-2 border-muted border-t-primary"
         aria-hidden
@@ -69,11 +69,14 @@ function TryFlow() {
   );
 }
 
-/** Stands at the foot of the screen, out of the way of the block in the middle. */
+/**
+ * Stands at the foot of the screen, out of the way of the block in the middle. Fixed: a phone's toolbar
+ * covers the foot of a page that is `min-h-screen` high.
+ */
 function TermsLine() {
   const t = useAppTranslations("try");
   return (
-    <p className="absolute inset-x-0 bottom-6 px-6 text-xs text-muted-foreground">
+    <p className="fixed inset-x-0 bottom-6 px-6 text-xs text-muted-foreground">
       {t.rich("terms", {
         terms: (words) => <LegalLink href="/terms">{words}</LegalLink>,
         privacy: (words) => <LegalLink href="/privacy">{words}</LegalLink>,
