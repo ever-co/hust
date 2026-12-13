@@ -163,6 +163,16 @@ describe("Sentry wiring", () => {
       expect(client.onRouterTransitionStart).toBe(captureRouterTransitionStart);
     });
 
+    it("hides the labels of the elements a visitor uses", async () => {
+      await import("../../instrumentation-client");
+
+      const labels = await import("../sentry-element-labels");
+      expect(initOptions()).toMatchObject({
+        beforeBreadcrumb: labels.hideLabelsInBreadcrumb,
+        beforeSendSpan: labels.hideLabelsInSpan,
+      });
+    });
+
     it("hides the page text in session recordings", async () => {
       await import("../../instrumentation-client");
 
