@@ -162,5 +162,14 @@ describe("Sentry wiring", () => {
       expect(initOptions().tracePropagationTargets).toEqual([]);
       expect(client.onRouterTransitionStart).toBe(captureRouterTransitionStart);
     });
+
+    it("hides the page text in session recordings", async () => {
+      await import("../../instrumentation-client");
+
+      expect(integrationOptions("Replay")).toMatchObject({
+        maskAllText: true,
+        maskAttributes: expect.arrayContaining(["title", "placeholder", "aria-label", "alt"]),
+      });
+    });
   });
 });

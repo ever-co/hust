@@ -38,8 +38,11 @@ if (dsn) {
 
     // Integrations
     integrations: [
+      // The pages show CVs, mail and chats: a recording keeps the layout and the clicks, and
+      // every character becomes a "*". The SDK leaves `alt` out of its own list.
       Sentry.replayIntegration({
-        maskAllText: false,
+        maskAllText: true,
+        maskAttributes: ["title", "placeholder", "aria-label", "alt"],
         blockAllMedia: false,
       }),
     ],
