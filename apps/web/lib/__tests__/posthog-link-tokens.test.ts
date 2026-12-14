@@ -1,4 +1,3 @@
-/* eslint-disable turbo/no-undeclared-env-vars */
 /**
  * posthog.ts with the REAL SDK, which only needs a few browser globals to send events, feature
  * flag requests and logs. A bump of it must keep this passing.
