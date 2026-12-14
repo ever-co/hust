@@ -98,9 +98,20 @@ describe("Sentry wiring", () => {
       await startServer();
 
       const options = nodeSdkOptions.mock.calls[0][0];
-      expect(options.spanProcessors).toHaveLength(1);
+      expect(options.spanProcessors).toHaveLength(2);
       expect(options.contextManager).toBeUndefined();
     });
+  });
+
+  it("takes the tokens of our links out of a trace before Langfuse gets it", async () => {
+    configureLangfuse();
+    await startServer();
+
+    const { LangfuseSpanProcessor } = await import("@langfuse/otel");
+    const { linkTokensSpanProcessor } = await import("../langfuse-link-tokens");
+    const [first, second] = nodeSdkOptions.mock.calls[0][0].spanProcessors;
+    expect(first).toBe(linkTokensSpanProcessor);
+    expect(second).toBeInstanceOf(LangfuseSpanProcessor);
   });
 
   describe("with a DSN", () => {

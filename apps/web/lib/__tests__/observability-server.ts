@@ -63,6 +63,7 @@ async function main() {
 
     // Next.js opens this span around a route.
     void trace.getTracer("next.js").startActiveSpan(`${method} ${pathname}`, async (span) => {
+      span.setAttribute("http.target", path);
       const question = await readBody(request);
       await askModel(question);
       console.warn(`handled ${pathname}`);
