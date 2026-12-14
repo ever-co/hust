@@ -49,6 +49,21 @@ describe("withoutLinkTokens", () => {
     expect(withoutLinkTokens(header("a%2Fb"))).toBe(header("[Filtered]"));
   });
 
+  it("cuts the parameters of a failed query, where a token is looked up", () => {
+    const query = 'Failed query: select "id" from "verifications" where "identifier" = $1 limit $2';
+    const params = `reset-password:${TOKEN},"a\\b",1`;
+    const trace = "\n    at query (session.ts:1:2)\n    at find (adapter.ts:3:4)";
+    const error = {
+      message: `${query}\nparams: ${params}`,
+      stack: `Error: ${query}\nparams: ${params}${trace}`,
+    };
+
+    expect(withoutLinkTokens(error)).toEqual({
+      message: `${query}\nparams: [Filtered]`,
+      stack: `Error: ${query}\nparams: [Filtered]${trace}`,
+    });
+  });
+
   it("reaches every text of an event and keeps the rest", () => {
     const event = {
       level: "error",
