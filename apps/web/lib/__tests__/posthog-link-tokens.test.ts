@@ -111,6 +111,13 @@ describe("PostHog on a page whose address holds a token", () => {
     expect(request).not.toContain(TOKEN);
   });
 
+  it("keeps the first visit in its cookie without the token", () => {
+    expect(client.get_property("$initial_person_info")).toEqual({
+      r: CLEAN_ADDRESS,
+      u: CLEAN_ADDRESS,
+    });
+  });
+
   it("sends logs without the token", async () => {
     client.logger.error(`failed at ${ADDRESS}`);
     const logs = await sentTo("/i/v1/logs");

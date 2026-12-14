@@ -8,9 +8,8 @@ function hideInEvent(event: CaptureResult): CaptureResult {
 }
 
 /**
- * For `loaded`. Feature flags and logs are requested past `before_send`, with the first address
- * the visitor ever opened. The SDK has no option for them, hence its internal function: the type
- * check fails if an update renames it.
+ * Feature flags and logs are requested past `before_send`. The SDK has no option for them, hence
+ * its internal function: the type check fails if an update renames it.
  */
 function hideInOtherRequests() {
   const send = posthog._send_request.bind(posthog);
@@ -19,6 +18,18 @@ function hideInOtherRequests() {
     const data = request.data && withoutLinkTokens(request.data);
     send({ ...request, data });
   };
+}
+
+/**
+ * The SDK keeps the first address a visitor opened in a cookie that goes to every server of our
+ * domain. It would write it with the first event: write it now, and clean what is there.
+ */
+function hideInCookie() {
+  if (!posthog.is_capturing()) return;
+
+  posthog.persistence?.set_initial_person_info();
+  const firstVisit = posthog.get_property("$initial_person_info");
+  posthog.register(withoutLinkTokens({ $initial_person_info: firstVisit }));
 }
 
 /**
@@ -49,7 +60,10 @@ export function initPostHog() {
     },
     // Keep the tokens of our links out of everything that is sent
     before_send: hideInEvent,
-    loaded: hideInOtherRequests,
+    loaded() {
+      hideInOtherRequests();
+      hideInCookie();
+    },
   });
 
   return posthog;
