@@ -10,6 +10,9 @@ const IN_PATH = new RegExp(`(${TOKEN_PATHS}${SLASH})[^"\\\\\\s/?#&%[\\]]+`, "gi"
 // `"` opens a query that stands alone, as in Sentry's `query_string`.
 const IN_QUERY = /((?:[?&"]|%3F|%26)(?:token|code|state)(?:=|%3D))[^"\\\s&#]+/gi;
 
+// Next.js tells the server which page a visitor comes from in a request header, as `["token","<token>"`.
+const IN_ROUTER_STATE = /(%5B%22token%22%2C%22)[^"\\\s]+?(?=%22)/gi;
+
 /** Makes JSON of anything. An error thrown here would cost us the report it is about. */
 function toJson(data: unknown): string {
   try {
@@ -32,6 +35,9 @@ function toJson(data: unknown): string {
  */
 export function withoutLinkTokens<T>(data: T): T {
   const json = toJson(data);
-  const clean = json.replace(IN_PATH, "$1[Filtered]").replace(IN_QUERY, "$1[Filtered]");
+  const clean = json
+    .replace(IN_PATH, "$1[Filtered]")
+    .replace(IN_QUERY, "$1[Filtered]")
+    .replace(IN_ROUTER_STATE, "$1[Filtered]");
   return JSON.parse(clean);
 }

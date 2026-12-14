@@ -40,6 +40,15 @@ describe("withoutLinkTokens", () => {
     expect(withoutLinkTokens(text)).toBe(text);
   });
 
+  it("cuts the token out of the header that names the page a visitor comes from", () => {
+    const header = (token: string) =>
+      encodeURIComponent(`["invitations",{"children":[["token","`) +
+      token +
+      encodeURIComponent(`","d",null],{"children":["__PAGE__",{}]}]}]`);
+
+    expect(withoutLinkTokens(header("a%2Fb"))).toBe(header("[Filtered]"));
+  });
+
   it("reaches every text of an event and keeps the rest", () => {
     const event = {
       level: "error",
