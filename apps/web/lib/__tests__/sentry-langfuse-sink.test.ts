@@ -3,7 +3,7 @@
  * instrumentation.ts with the REAL Sentry, Langfuse and AI SDKs, against a local HTTP sink that
  * stands in for both services. A bump of any of them must keep this passing: Sentry gets the
  * error, Langfuse keeps its traces, and no chat text, user id, cookie, secret or link token
- * reaches Sentry.
+ * reaches Sentry. Langfuse gets the chats as they were written, and no link token either.
  *
  * The server runs in a child process (observability-server.ts), because both SDKs patch Node
  * globally and would stay patched for the suites that share this worker.
@@ -105,7 +105,7 @@ async function runRequests(services: { sentry: boolean; langfuse: boolean }) {
     await fetch(`http://127.0.0.1:${port}/${name}?${LINK}`, {
       method: "POST",
       headers: { cookie: COOKIE, authorization: CRON },
-      body: `CV-TEXT of ${name}`,
+      body: `CV-TEXT of ${name}, see /jobs?code=IN-THE-CHAT`,
     });
   }
 
@@ -150,6 +150,9 @@ describe("Sentry next to Langfuse, with the real SDKs", () => {
       expect(JSON.stringify(generations[0])).toContain("CV-TEXT of first");
       expect(JSON.stringify(generations[0])).toContain("answer to CV-TEXT of first");
       expect(JSON.stringify(generations[0])).toContain("user-4821");
+      expect(JSON.stringify(generations[0])).toContain("/jobs?code=IN-THE-CHAT");
+      expect(JSON.stringify(requests[0])).toContain("/first?code=[Filtered]");
+      expect(JSON.stringify(langfuse)).not.toContain("LINK-SECRET");
     },
     RUN_TIMEOUT_MS,
   );

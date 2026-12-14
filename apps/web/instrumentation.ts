@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import type { ContextManager } from "@opentelemetry/api";
 import { isLangfuseConfigured } from "@ever-hust/ai/langfuse-config";
+import { linkTokensSpanProcessor } from "./lib/langfuse-link-tokens";
 
 /**
  * Next.js Instrumentation — Sentry, Startup Checks & Langfuse Tracing
@@ -79,7 +80,7 @@ export async function register() {
     const { LangfuseSpanProcessor } = await import("@langfuse/otel");
 
     const sdk = new NodeSDK({
-      spanProcessors: [new LangfuseSpanProcessor()],
+      spanProcessors: [linkTokensSpanProcessor, new LangfuseSpanProcessor()],
       contextManager: sentryContextManager,
     });
 
