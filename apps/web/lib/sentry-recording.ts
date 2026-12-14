@@ -1,5 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
-import { withoutLinkTokens } from "./sentry-link-tokens";
+import { withoutLinkTokens } from "./link-tokens";
 
 type Recording = ReturnType<typeof Sentry.replayIntegration>;
 type RecordingOptions = NonNullable<Parameters<typeof Sentry.replayIntegration>[0]>;
