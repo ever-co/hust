@@ -3,8 +3,7 @@
 > **Production is released by a pin commit (since 2026-12-19).** Production runs on the fleet's own cluster through ArgoCD, and
 > its image is pinned by digest in `ever-co/k8s-gitops`. A merge to `main` only **builds** the image. It goes live with one
 > reviewed commit there that changes `digest:` in the Application's `kustomization.yaml`: [k8s-gitops README](https://github.com/ever-co/k8s-gitops#release-to-production-a-pin-commit).
-> Where the text below says that a push to `main` deploys `app.hust.so` (the old DigitalOcean path), read "builds". The
-> deploy windows below count from the pin commit's merge.
+> The deploy windows below count from the merge of the pin commit.
 
 _Last updated: 2026-06-17_
 
@@ -15,12 +14,12 @@ Hust promotes changes through three branches, each mapped to an environment on t
 |--------|-----|------|-----------|-----------|-----------|
 | `develop` (default) | integration | — (CI only) | — | nothing — `ci.yml` runs lint/types/unit/E2E | — |
 | `stage` | staging | `stage.hust.so` | `hust-stage` | push to `stage` → build → deploy | `ghcr.io/ever-hust/hust-web:stage` |
-| `main` | **production** | `app.hust.so` | `default` | push to `main` → build → deploy | `ghcr.io/ever-hust/hust-web:latest` |
+| `main` | **production** | `app.hust.so` | `hust-prod` | push to `main` → build only; a pin commit in `ever-co/k8s-gitops` deploys | `ghcr.io/ever-hust/hust-web:prod`, pinned by digest |
 
-**Production deploys ONLY from `main`.** The prod build (`docker-build-publish-prod.yml`)
-triggers on `push: branches: [main]`; the prod deploy (`deploy-do-prod.yml`) triggers on
-that build's completion, gated to `branches: [main]` **and** an explicit
-`head_branch == 'main'` guard. Pushing `develop` or `stage` never touches prod.
+**Production runs ONLY images built from `main`.** The prod build (`docker-build-publish-prod.yml`)
+triggers on `push: branches: [main]` and publishes the image; the pin commit puts it live. The old
+DigitalOcean deploy (`deploy-do-prod.yml`) is not what serves `app.hust.so`. Pushing `develop` or
+`stage` never touches prod.
 
 > Note: the repo's **default branch is `develop`**, so `workflow_run`-triggered deploys
 > execute using the workflow file from `develop` and show `headBranch: develop` in the
@@ -30,15 +29,16 @@ that build's completion, gated to `branches: [main]` **and** an explicit
 
 ```
 feature work ──► develop ──(PR)──► stage ──(PR)──► main
-                  (CI)            (deploy          (deploy
-                                   stage.hust.so)   app.hust.so / PROD)
+                  (CI)            (deploy          (build) ──(pin commit)──► app.hust.so / PROD
+                                   stage.hust.so)
 ```
 
 1. Land work on `develop` (CI must be green).
 2. **develop → stage**: open a PR `base: stage, head: develop`, merge → stage builds &
    deploys to `stage.hust.so`. Validate there.
-3. **stage → main**: open a PR `base: main, head: stage`, merge → prod builds & deploys
-   to `app.hust.so`.
+3. **stage → main**: open a PR `base: main, head: stage`, merge → the prod images are
+   built. Nothing goes live yet.
+4. **Release**: the pin commit in `ever-co/k8s-gitops` with the new digests → `app.hust.so`.
 
 Use **merge commits** for promotion PRs (preserve history); never squash a promotion.
 
