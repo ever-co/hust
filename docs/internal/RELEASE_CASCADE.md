@@ -87,6 +87,9 @@ The runtime image (`node:26.13.1-alpine`, `.deploy/web/Dockerfile`) has busybox 
 
 ## Activating stage (one-time)
 
+> **History:** these steps set up stage on the retired DigitalOcean cluster. Stage now runs from `ever-co/k8s-gitops`
+> (Application `hust-stage`), like production.
+
 The stage workflows + manifest are in the repo but inert until the stage env exists.
 To turn it on:
 
