@@ -7,8 +7,8 @@
 
 Last updated: 2026-12-19
 
-Hust promotes changes through three branches, each mapped to an environment on the
-**same** DigitalOcean k8s cluster (`do-sfo2-k8s-gauzy`), isolated by namespace.
+Hust promotes changes through three branches, each mapped to an environment on the fleet's
+own k8s cluster, isolated by namespace (until summer 2026: DigitalOcean, `do-sfo2-k8s-gauzy`).
 
 | Branch | Env | Host | Namespace | Deploys on | Image tag |
 |--------|-----|------|-----------|-----------|-----------|
