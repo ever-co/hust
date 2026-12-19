@@ -3,9 +3,9 @@
 > **Production is released by a pin commit (since 2026-12-19).** Production runs on the fleet's own cluster through ArgoCD, and
 > its image is pinned by digest in `ever-co/k8s-gitops`. A merge to `main` only **builds** the image. It goes live with one
 > reviewed commit there that changes `digest:` in the Application's `kustomization.yaml`: [k8s-gitops README](https://github.com/ever-co/k8s-gitops#release-to-production-a-pin-commit).
-> The deploy windows below count from the merge of the pin commit.
+> The pin commit is what restarts the pods, so the deploy windows below apply to its merge, not to the merge into `main`.
 
-_Last updated: 2026-12-19_
+Last updated: 2026-12-19
 
 Hust promotes changes through three branches, each mapped to an environment on the
 **same** DigitalOcean k8s cluster (`do-sfo2-k8s-gauzy`), isolated by namespace.
