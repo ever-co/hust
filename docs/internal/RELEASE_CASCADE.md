@@ -1,5 +1,11 @@
 # Release cascade — develop → stage → main
 
+> **Production is released by a pin commit (since 2026-12-19).** Production runs on the fleet's own cluster through ArgoCD, and
+> its image is pinned by digest in `ever-co/k8s-gitops`. A merge to `main` only **builds** the image. It goes live with one
+> reviewed commit there that changes `digest:` in the Application's `kustomization.yaml`: [k8s-gitops README](https://github.com/ever-co/k8s-gitops#release-to-production-a-pin-commit).
+> Where the text below says that a push to `main` deploys `app.hust.so` (the old DigitalOcean path), read "builds". The
+> deploy windows below count from the pin commit's merge.
+
 _Last updated: 2026-06-17_
 
 Hust promotes changes through three branches, each mapped to an environment on the
