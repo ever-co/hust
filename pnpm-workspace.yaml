@@ -8,3 +8,12 @@ packages:
   - "packages/*"
   # Pluggable feature packages (AI providers today; more surfaces later).
   - "packages/plugins/*"
+
+# Security fixes the parent package does not allow in its own range yet. Drop an entry
+# once the package named before ">" (or every package that uses the range) accepts the fix.
+overrides:
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"
+  "@tailwindcss/typography>postcss-selector-parser": "^6.1.6"
+  "engine.io-client>ws": "^8.23.2"
+  "glob": "^14.0.9"
+  "minimatch@^10": "^11.0.12"

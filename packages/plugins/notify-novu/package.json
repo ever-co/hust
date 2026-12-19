@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@ever-hust/plugin": "workspace:*",
-    "@novu/api": "^3.11.0"
+    "@novu/api": "^3.21.0"
   },
   "devDependencies": {
     "@ever-hust/typescript-config": "workspace:*",

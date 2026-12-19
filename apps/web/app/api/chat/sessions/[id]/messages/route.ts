@@ -18,7 +18,8 @@ const saveMessagesSchema = z.object({
   messages: z
     .array(
       z.object({
-        id: z.string().uuid(),
+        // Any UUID shape, as Postgres takes it: zod 4's uuid() also checks the version and variant.
+        id: z.guid(),
         role: z.enum(["user", "assistant", "system", "tool"]),
         content: z.string().max(50_000).nullable().optional(),
         toolCalls: boundedJson,

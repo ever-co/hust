@@ -14,25 +14,21 @@
  * plugin and better-auth/api are the installed modules, the tables are the real Drizzle schema.
  * Only the database client is a stand-in; nothing below runs a query. better-auth ships ES
  * modules only and this Jest setup runs CJS, so the real modules come from Node's own loader
- * (see tests/jest/unpdf.cjs for the same approach).
+ * (see tests/jest/node-environment.cjs, which provides nodeCreateRequire).
  */
 import { getTableColumns, type Column, type Table } from "drizzle-orm";
 import * as stub from "./test-stubs/better-auth-api";
 import { DELETE_ANONYMOUS_USER_PATH, DELETE_ANONYMOUS_USER_REFUSED } from "./anonymous-self-delete-guard";
 
-jest.mock("better-auth", () =>
-  process.getBuiltinModule("node:module").createRequire(__filename)("better-auth"),
-);
+declare const nodeCreateRequire: typeof import("node:module").createRequire;
+
+jest.mock("better-auth", () => nodeCreateRequire(__filename)("better-auth"));
 // jest.config.ts maps better-auth/api to the stand-in for this project; here it is the real one.
-jest.mock("better-auth/api", () =>
-  process.getBuiltinModule("node:module").createRequire(__filename)("better-auth/api"),
-);
-jest.mock("better-auth/plugins", () =>
-  process.getBuiltinModule("node:module").createRequire(__filename)("better-auth/plugins"),
-);
+jest.mock("better-auth/api", () => nodeCreateRequire(__filename)("better-auth/api"));
+jest.mock("better-auth/plugins", () => nodeCreateRequire(__filename)("better-auth/plugins"));
 // The real adapter, which also keeps the config index.ts hands it (the model -> table map).
 jest.mock("better-auth/adapters/drizzle", () => {
-  const real = process.getBuiltinModule("node:module").createRequire(__filename)(
+  const real = nodeCreateRequire(__filename)(
     "better-auth/adapters/drizzle",
   ) as { drizzleAdapter: (db: unknown, config: unknown) => unknown };
   const configs: unknown[] = [];
@@ -54,8 +50,7 @@ process.env.BETTER_AUTH_URL = "http://localhost:8443";
 import * as drizzleAdapterModule from "better-auth/adapters/drizzle";
 import { auth } from "./index";
 
-const { createRequire } = process.getBuiltinModule("node:module");
-const realRequire = createRequire(__filename);
+const realRequire = nodeCreateRequire(__filename);
 
 type RealApi = {
   APIError: new (status: string, body?: { message?: string }) => Error & {

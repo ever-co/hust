@@ -32,6 +32,8 @@ const workspaceModuleMapper: Record<string, string> = {
 };
 
 const sharedConfig = {
+  // Jest's Node environment plus Node's real createRequire (see the file).
+  testEnvironment: `${rootDir}/tests/jest/node-environment.cjs`,
   transform: {
     // isolatedModules: true makes ts-jest transpile each file independently
     // without running the full TS type-checker. This prevents OOM on deeply-nested

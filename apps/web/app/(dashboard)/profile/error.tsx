@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Button } from "@ever-hust/ui/button";
 import { AlertCircle, RefreshCw } from "lucide-react";
+import { useReportError } from "@/hooks/use-report-error";
 
 export default function ProfileError({
   error,
@@ -11,6 +12,8 @@ export default function ProfileError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useReportError(error);
+
   useEffect(() => {
     console.error("Profile error:", error);
   }, [error]);

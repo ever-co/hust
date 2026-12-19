@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useReportError } from "@/hooks/use-report-error";
 
 export default function GlobalError({
   error,
@@ -9,6 +10,8 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useReportError(error);
+
   useEffect(() => {
     console.error("Global error:", error);
   }, [error]);

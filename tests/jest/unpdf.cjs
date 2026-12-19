@@ -9,9 +9,7 @@
  * graph without top-level await (Node 22.12+, the repo needs Node 26+), so this
  * file asks Node, not Jest, for the module. Jest replaces `require("module")`
  * with its own resolver (which would map "unpdf" back to this file), so the
- * real `createRequire` comes from `process.getBuiltinModule`. Nothing is
- * mocked: the tests run the same unpdf and PDF.js code as the server.
+ * real `createRequire` comes from node-environment.cjs. Nothing is mocked: the
+ * tests run the same unpdf and PDF.js code as the server.
  */
-const { createRequire } = process.getBuiltinModule("node:module");
-
-module.exports = createRequire(__filename)("unpdf");
+module.exports = nodeCreateRequire(__filename)("unpdf");
