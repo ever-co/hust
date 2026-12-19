@@ -118,4 +118,5 @@ migrations never hit prod.
 - `.github/workflows/docker-build-publish-stage.yml` — stage image build (push to `stage`).
 - `.github/workflows/deploy-do-stage.yml` — stage k8s deploy.
 - `.deploy/k8s/k8s-manifest.stage.yaml` — stage Deployment/Service/Ingress (`hust-stage` ns).
-- Prod equivalents: `docker-build-publish-prod.yml`, `deploy-do-prod.yml`, `k8s-manifest.prod.yaml`.
+- Prod: `docker-build-publish-prod.yml` builds the image. `deploy-do-prod.yml` (disabled) and `k8s-manifest.prod.yaml` belong to the
+  retired DigitalOcean path; the live manifests and the pinned digest are in `ever-co/k8s-gitops`.
