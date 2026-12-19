@@ -8,6 +8,7 @@ import { chatMessagePayloadChars } from "@/lib/chat-history-window";
 import { createOrchestratorStream, getModelWithSelection, getOrgAiConfig, mergeOrgConfig, ensureMonthlyGrant, getCreditBalance, type FallbackState } from "@ever-hust/ai";
 import type { ByokProviderId } from "@ever-hust/plugin";
 import type { ChatMessageMetadata } from "@/lib/chat-metadata";
+import { chatStreamErrorText } from "@/lib/chat-stream-error";
 import { db, users, organizationMembers } from "@ever-hust/db";
 import { convertToModelMessages, type UIMessage } from "ai";
 import { eq } from "drizzle-orm";
@@ -261,6 +262,9 @@ export async function POST(req: Request) {
       generateMessageId: () => crypto.randomUUID(),
       messageMetadata: (): ChatMessageMetadata | undefined =>
         fallbackState.usedFallback ? { aiFallback: "free-models" } : undefined,
+      onError: chatStreamErrorText,
+      // As without onError: a failed tool still says why.
+      redactToolErrors: false,
     });
   } catch (error) {
     console.error(
