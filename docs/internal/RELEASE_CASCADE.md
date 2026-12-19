@@ -5,7 +5,7 @@
 > reviewed commit there that changes `digest:` in the Application's `kustomization.yaml`: [k8s-gitops README](https://github.com/ever-co/k8s-gitops#release-to-production-a-pin-commit).
 > The deploy windows below count from the merge of the pin commit.
 
-_Last updated: 2026-06-17_
+_Last updated: 2026-12-19_
 
 Hust promotes changes through three branches, each mapped to an environment on the
 **same** DigitalOcean k8s cluster (`do-sfo2-k8s-gauzy`), isolated by namespace.
@@ -52,7 +52,7 @@ built from: the workflow passes `GIT_SHA=${{ github.sha }}` as a build-arg and
 ```
 curl -s https://appdev.hust.so/api/health   | jq -r .commit   # develop head
 curl -s https://appstage.hust.so/api/health | jq -r .commit   # stage head
-curl -s https://app.hust.so/api/health      | jq -r .commit   # main head
+curl -s https://app.hust.so/api/health      | jq -r .commit   # commit of the pinned image; main head only after the pin commit
 ```
 
 A changed image digest proves nothing about which code a pod runs; `commit` does. (`version`
