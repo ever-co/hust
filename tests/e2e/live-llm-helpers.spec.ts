@@ -91,6 +91,14 @@ test.describe("live-LLM stream helpers", () => {
     ).toBeDefined();
   });
 
+  test("the chat route's own text for a busy provider is a rate limit", () => {
+    // PROVIDER_RATE_LIMIT_TEXT in apps/web/lib/chat-stream-error.ts
+    const text = "The AI model provider reached its rate limit. Please try again in a moment.";
+    expect(providerFailureError(sse({ type: "start" }, { type: "error", errorText: text }))).toBe(text);
+    const hidden = sse({ type: "start" }, { type: "error", errorText: "An error occurred." });
+    expect(providerFailureError(hidden)).toBeUndefined();
+  });
+
   test("CRLF line endings are read too", () => {
     expect(providerRateLimitError(OPENROUTER_DAILY_CAP.replace(/\n/g, "\r\n"))).toBeDefined();
   });
