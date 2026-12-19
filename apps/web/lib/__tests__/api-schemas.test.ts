@@ -496,6 +496,10 @@ describe("userPreferencesSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("adds no field the caller left out", () => {
+    expect(userPreferencesSchema.parse({ timeline: "immediately" })).toEqual({ timeline: "immediately" });
+  });
+
   it("accepts full preferences", () => {
     const result = userPreferencesSchema.safeParse({
       jobTypes: ["fulltime", "contract"],

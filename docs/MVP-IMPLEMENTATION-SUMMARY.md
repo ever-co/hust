@@ -349,7 +349,7 @@ The `(dashboard)` directory is a **Next.js route group** — it does NOT add a U
 ### What was done
 
 - **Novu notifications** (`apps/web/lib/novu.ts`): Client initialization with trigger, subscriber management, and workflow ID constants
-- **Sentry error tracking**: 3 config files for client, server, and edge runtimes (`sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`)
+- **Sentry error tracking**: 3 config files for client, server, and edge runtimes (`instrumentation-client.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts`)
 - **PostHog analytics** (`apps/web/lib/posthog.ts`, `apps/web/components/providers/posthog-provider.tsx`): Privacy-respecting defaults with automatic pageview tracking in root layout
 - **OpenTelemetry** (`apps/web/lib/otel.ts`): Diagnostic logger initialization
 - **Scalar API docs**: OpenAPI 3.1 spec at `/api/docs`, interactive Scalar reference at `/docs/api`
@@ -370,7 +370,7 @@ The `(dashboard)` directory is a **Next.js route group** — it does NOT add a U
 | `apps/web/lib/otel.ts`                                | OpenTelemetry initialization |
 | `apps/web/lib/posthog.ts`                             | PostHog analytics client     |
 | `apps/web/lib/stores/job-store.ts`                    | Zustand UI state stores      |
-| `apps/web/sentry.client.config.ts`                    | Sentry client config         |
+| `apps/web/instrumentation-client.ts`                  | Sentry client config         |
 | `apps/web/sentry.server.config.ts`                    | Sentry server config         |
 | `apps/web/sentry.edge.config.ts`                      | Sentry edge config           |
 | `apps/web/app/api/docs/route.ts`                      | OpenAPI 3.1 spec endpoint    |

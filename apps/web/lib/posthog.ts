@@ -1,4 +1,36 @@
-import posthog from "posthog-js";
+import posthog, { type CaptureResult } from "posthog-js";
+import { withoutLinkTokens } from "./link-tokens";
+
+/** For `before_send`, which sees every event and every piece of a recording. */
+function hideInEvent(event: CaptureResult): CaptureResult {
+  // The SDK expects a date there, and JSON would leave a text.
+  return { ...withoutLinkTokens(event), timestamp: event.timestamp };
+}
+
+/**
+ * Feature flags and logs are requested past `before_send`. The SDK has no option for them, hence
+ * its internal function: the type check fails if an update renames it.
+ */
+function hideInOtherRequests() {
+  const send = posthog._send_request.bind(posthog);
+
+  posthog._send_request = (request) => {
+    const data = request.data && withoutLinkTokens(request.data);
+    send({ ...request, data });
+  };
+}
+
+/**
+ * The SDK keeps the first address a visitor opened in a cookie that goes to every server of our
+ * domain. It would write it with the first event: write it now, and clean what is there.
+ */
+function hideInCookie() {
+  if (!posthog.is_capturing()) return;
+
+  posthog.persistence?.set_initial_person_info();
+  const firstVisit = posthog.get_property("$initial_person_info");
+  posthog.register(withoutLinkTokens({ $initial_person_info: firstVisit }));
+}
 
 /**
  * Initialize PostHog analytics. Call once from a client-side provider.
@@ -22,6 +54,15 @@ export function initPostHog() {
     session_recording: {
       maskAllInputs: true,
       maskTextSelector: "[data-ph-mask]",
+      // Pages are packed before `before_send` sees them. The recorder turns a link to a part of
+      // the page, like `#main-content`, into the full address.
+      maskAttributeFn: (_name, value) => withoutLinkTokens(value),
+    },
+    // Keep the tokens of our links out of everything that is sent
+    before_send: hideInEvent,
+    loaded() {
+      hideInOtherRequests();
+      hideInCookie();
     },
   });
 

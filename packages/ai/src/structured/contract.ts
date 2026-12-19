@@ -27,7 +27,7 @@ export interface Artifact<TKind extends string, TSummary> {
  */
 export interface ArtifactDefinition<
   TKind extends string,
-  TSchema extends z.ZodTypeAny,
+  TSchema extends z.ZodType,
 > {
   readonly kind: TKind;
   readonly version: number;
@@ -35,7 +35,7 @@ export interface ArtifactDefinition<
   /** Validate a candidate summary; throws `ZodError` on mismatch. */
   parse(summary: unknown): z.infer<TSchema>;
   /** Validate a candidate summary without throwing. */
-  safeParse(summary: unknown): z.SafeParseReturnType<unknown, z.infer<TSchema>>;
+  safeParse(summary: unknown): z.ZodSafeParseResult<z.infer<TSchema>>;
   /** Validate `summary` and wrap it in a well-formed {@link Artifact}. */
   build(
     summary: z.infer<TSchema>,
@@ -49,7 +49,7 @@ export interface ArtifactDefinition<
  */
 export function defineArtifact<
   TKind extends string,
-  TSchema extends z.ZodTypeAny,
+  TSchema extends z.ZodType,
 >(
   kind: TKind,
   version: number,
@@ -103,7 +103,7 @@ function defaultLogger(message: string, issues: string[]): void {
  *
  * Checks the `kind`, `schemaVersion`, and re-validates `summary` against the schema.
  */
-export function assertArtifact<TKind extends string, TSchema extends z.ZodTypeAny>(
+export function assertArtifact<TKind extends string, TSchema extends z.ZodType>(
   def: ArtifactDefinition<TKind, TSchema>,
   artifact: Artifact<TKind, unknown>,
   options: AssertOptions<z.infer<TSchema>> = {},

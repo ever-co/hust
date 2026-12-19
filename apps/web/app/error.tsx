@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@ever-hust/ui/button";
 import { AlertTriangle, RefreshCcw } from "lucide-react";
+import { useReportError } from "@/hooks/use-report-error";
 
 export default function Error({
   error,
@@ -12,6 +13,8 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useReportError(error);
+
   useEffect(() => {
     // Log error to console in development
     console.error("Application error:", error);

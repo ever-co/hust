@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@ever-hust/ui/button";
 import { AlertCircle, ArrowLeft } from "lucide-react";
+import { useReportError } from "@/hooks/use-report-error";
 
 export default function JobDetailError({
   error,
@@ -12,6 +13,8 @@ export default function JobDetailError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useReportError(error);
+
   useEffect(() => {
     console.error("Job detail error:", error);
   }, [error]);

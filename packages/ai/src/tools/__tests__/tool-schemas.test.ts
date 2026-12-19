@@ -12,6 +12,27 @@ import { salaryInsightsTool } from "../salary-insights";
 import { applyJobTool } from "../apply-job";
 import { submitAnswersTool } from "../submit-answers";
 import { savePreferencesTool } from "../save-preferences";
+import { evaluateJobTool } from "../evaluate-job";
+import { learnPreferenceTool } from "../learn-preference";
+import { asSchema } from "ai";
+
+// The chat sends every tool's JSON schema with each request. zod 4 describes a z.record() with
+// `propertyNames`, a keyword some model APIs refuse, and one refused tool fails the whole request.
+describe("the JSON schema of the weight maps", () => {
+  it.each([
+    ["evaluateJob", evaluateJobTool, "weightOverride"],
+    ["learnPreference", learnPreferenceTool, "adjustments"],
+  ])("%s describes %s without propertyNames", async (_name, tool, field) => {
+    const { properties } = (await asSchema(tool.inputSchema).jsonSchema) as {
+      properties: Record<string, Record<string, unknown>>;
+    };
+    expect(properties[field]).toMatchObject({
+      type: "object",
+      additionalProperties: { type: "number", minimum: 0, maximum: 100 },
+    });
+    expect(properties[field]).not.toHaveProperty("propertyNames");
+  });
+});
 
 describe("searchJobsTool schema", () => {
   it("should validate valid input with all fields", () => {
