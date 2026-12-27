@@ -76,6 +76,9 @@
     "signInWith": "Iniciar sesi\u00f3n con {provider}",
     "welcomeBack": "\u00a1Bienvenido de nuevo!"
   },
+  "try": {
+    "terms": "Al empezar, aceptas nuestros <terms>T\u00e9rminos del servicio</terms> y confirmas que has le\u00eddo nuestra <privacy>Pol\u00edtica de privacidad</privacy>."
+  },
   "landing": {
     "heroTitle": "Tu asistente de b\u00fasqueda de empleo con IA",
     "heroSubtitle": "Encuentra tu empleo ideal con ayuda de la IA. B\u00fasqueda inteligente, informaci\u00f3n salarial y recomendaciones personalizadas.",
