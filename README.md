@@ -4,7 +4,7 @@
 
 **An open agentic job-search platform that finds, evaluates and tailors your applications, then tracks every one from first search to signed offer.**
 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![CI](https://github.com/ever-co/hust/actions/workflows/ci.yml/badge.svg)](https://github.com/ever-co/hust/actions/workflows/ci.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Made with TypeScript](https://img.shields.io/badge/Made_with-TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -33,7 +33,7 @@ Hust is an open-source, AI-native platform that takes a job seeker through the e
 
 Two principles run through everything: **quality over quantity** and **human-in-the-loop**. Hust is built to say *no* on your behalf — to bad-fit roles and fake postings — and never applies for you without explicit consent. Your data stays yours, the source is auditable, and the AI's job is to advise, not to grind.
 
-Hust works for individuals out of the box and scales to **agencies and enterprises** — organizations, teams, an admin console, an enterprise API, and white-label branding are built in, and an **optional integration with the Ever Gauzy platform** adds employee/org sync (SSO) and automated apply-at-scale. Hust's only hard dependency is the **Ever Jobs** sourcing API; everything else — including the Gauzy integration — is optional. Released under **AGPL-3.0**.
+Hust works for individuals out of the box and scales to **agencies and enterprises** — organizations, teams, an admin console, an enterprise API, and white-label branding are built in, and an **optional integration with the Ever Gauzy platform** adds employee/org sync (SSO) and automated apply-at-scale. Hust's only hard dependency is the **Ever Jobs** sourcing API; everything else — including the Gauzy integration — is optional. Released under **Apache-2.0**.
 
 ## ✨ Features
 
@@ -79,7 +79,7 @@ The candidate journey, end to end: **find → evaluate → tailor → apply → 
 ## 💻 Demo, Cloud & Self-Hosting
 
 - **Cloud (easiest):** sign up at **[hust.so](https://hust.so)**. Free tier to get started; **Pro** and **Enterprise** tiers unlock unlimited search, advanced agents, and team features.
-- **Self-hosting:** Hust is AGPL-3.0 — clone this repo and follow the **Quick Start** below. You can run the whole platform yourself; only the **Ever Jobs API** (for listings) is required. See the AGPL §13 source-availability obligations in the **License** section below.
+- **Self-hosting:** Hust is Apache-2.0 — clone this repo and follow the **Quick Start** below. You can run the whole platform yourself; only the **Ever Jobs API** (for listings) is required.
 - **Bring your own keys (BYOK):** use your own Anthropic / OpenRouter key, encrypted at rest.
 
 ## 🧱 Technology Stack and Requirements
@@ -303,28 +303,20 @@ report it responsibly to **security@ever.co** rather than opening a public issue
 
 ## 🛡️ License
 
-Hust is **free, open-source software** licensed under the **GNU Affero General Public
-License v3.0 (AGPL-3.0-or-later)**. See [LICENSE](LICENSE) for the full text.
+Hust is **free, open-source software** licensed under the **Apache License, Version 2.0**. See [LICENSE](LICENSE) for the full text and [NOTICE](NOTICE) for attributions.
+
+You may use, change and distribute it, in open-source and in closed-source products, under the terms of that license.
 
 Copyright © 2026 Ever Co. LTD.
-
-### Network use & source availability (AGPL §13)
-
-Because Hust is designed to be operated as a network service, the AGPL's §13 applies: if you
-run a modified version of Hust and let users interact with it over a network, you must make the
-**Complete Corresponding Source** of your modified version available to those users. The
-canonical source is published at **https://github.com/ever-co/hust**, and the running
-application exposes a "Source Code" link in its footer. This obligation remains even when
-white-label branding is enabled.
 
 ## ™️ Trademarks
 
 **Ever® Hust™**, **Ever® Gauzy™**, **Ever Jobs**, and related names and logos are trademarks of
 Ever Co. LTD.
 
-> The **source code** is AGPL-3.0. The hosted **service brand, trademarks, and content**
+> The **source code** is Apache-2.0. The hosted **service brand, trademarks, and content**
 > ("Hust", "Ever Jobs", logos, marketing copy) remain the property of Ever Co. LTD and are not
-> licensed under the AGPL. You may run, modify, and redistribute the code; you may not pass off
+> licensed under the Apache License. You may run, modify, and redistribute the code; you may not pass off
 > your deployment as the official Hust service. White-label branding does not transfer any
 > trademark rights.
 

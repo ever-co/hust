@@ -1,6 +1,6 @@
 # Hust Inbox — Email-for-Jobs (PRD / Spec)
 
-**Status:** Draft · **Owner:** Product/Eng · **Created:** 2026-06-19 · **License:** AGPL-3.0
+**Status:** Draft · **Owner:** Product/Eng · **Created:** 2026-06-19 · **License:** Apache-2.0
 **Spec-kit slug:** `inbox`
 
 > Hust should own the *entire* email conversation around a job search. A candidate
@@ -145,7 +145,7 @@ provider-agnostic — consistent with Hust's "pluggable features = plugins" rule
   (structured-output tool, human-in-the-loop — never auto-send by default).
 - Surfaces in the orchestrator as tools: `readInbox`, `summarizeThread`,
   `draftEmailReply`, `sendEmail` (gated approval), `logApplicationStatus`.
-- Reuses the existing tool-approval UX (no silent sends; AGPL-clean).
+- Reuses the existing tool-approval UX (no silent sends; licence-clean).
 
 ### 5.4 Security & privacy
 - Tokens encrypted at rest; secrets only in `.env`/secret store; never to client.
@@ -226,7 +226,7 @@ Implementations: `packages/plugins/mail-gmail`, `…/mail-nylas`,
 - **Deliverability** of the dedicated domain (SPF/DKIM/DMARC, warmup, reputation).
 - **Google verification** (restricted scopes + CASA) — long lead time; gate GA.
 - **Privacy/compliance** (storing third-party email) — retention, encryption,
-  regional data; AGPL transparency.
+  regional data; open-source transparency.
 - **Cost** of unified APIs (Nylas) vs maintaining Gmail+Graph directly.
 - **Open Q:** dedicated address format (`user@jobs.hust.so` vs random handle)?
 - **Open Q:** store full bodies vs metadata + on-demand fetch (privacy vs UX)?

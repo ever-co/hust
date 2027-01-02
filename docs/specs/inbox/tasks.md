@@ -68,4 +68,4 @@ full PRD. Each phase is independently shippable behind a feature flag
 - [ ] Google OAuth **restricted-scope verification** + CASA assessment (P1 GA).
 - [ ] Security review: token storage, scope minimization, disconnect+purge,
       inbound sanitization.
-- [ ] Privacy: retention policy, data export/delete, AGPL transparency notes.
+- [ ] Privacy: retention policy, data export/delete, open-source transparency notes.

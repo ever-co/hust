@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Hust Platform is an AI-powered job search platform where the primary UX is a conversational AI assistant. Users interact through a split-screen interface: AI chat on the left, dynamic jobs canvas on the right. Authentication is via LinkedIn OAuth.
 
-**Domain**: hust.so | **License**: GNU AGPL-3.0-or-later (Copyright © 2026 Ever Co. LTD)
+**Domain**: hust.so | **License**: Apache-2.0 (Copyright © 2026 Ever Co. LTD)
 
 ## Standalone-First Principle (optional Gauzy integration)
 

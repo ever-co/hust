@@ -1,7 +1,7 @@
 # Contributing to Hust
 
 Thanks for your interest in contributing! Hust is open-source software licensed under the
-**GNU AGPL-3.0-or-later**. By contributing, you agree that your contributions will be licensed
+**Apache License 2.0**. By contributing, you agree that your contributions will be licensed
 under the same license.
 
 ## Ground rules
@@ -55,7 +55,7 @@ pnpm format          # Prettier
 
 ## License of contributions
 
-All contributions are accepted under **AGPL-3.0-or-later**. Do not submit code you are not
+All contributions are accepted under **Apache-2.0**. Do not submit code you are not
 authorized to license this way, and do not paste proprietary or incompatibly-licensed code.
 
 ## Questions
