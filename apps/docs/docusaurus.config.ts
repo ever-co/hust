@@ -123,7 +123,7 @@ const config: Config = {
 					]
 				}
 			],
-			copyright: `Copyright © ${new Date().getFullYear()} <a href="https://ever.co/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline;">Ever Co. LTD.</a> — Hust is open source under AGPL-3.0.`
+			copyright: `Copyright © ${new Date().getFullYear()} <a href="https://ever.co/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline;">Ever Co. LTD.</a> — Hust is open source under Apache-2.0.`
 		},
 		prism: {
 			theme: prismThemes.github,
@@ -145,7 +145,7 @@ const config: Config = {
 				message: 'All systems operational'
 			},
 			companyInfo: {
-				copyright: `Copyright © ${new Date().getFullYear()} Ever Co. LTD. — Hust is open source (AGPL-3.0).`,
+				copyright: `Copyright © ${new Date().getFullYear()} Ever Co. LTD. — Hust is open source (Apache-2.0).`,
 				disclaimer:
 					'Hust is built on the open-source Ever Jobs engine. All product names, logos, and brands are property of their respective owners.',
 				legalLinks: [
