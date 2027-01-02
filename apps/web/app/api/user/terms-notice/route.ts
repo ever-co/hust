@@ -13,8 +13,8 @@ import {
   markTermsNoticeShown,
   pendingTermsNotice,
   postponeTermsNotice,
+  termsAnnouncedTo,
 } from "../../../../lib/terms-notice";
-import { announcedTerms } from "../../../../lib/terms-notice-settings";
 
 const RECORD_EVENT = {
   shown: markTermsNoticeShown,
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   const { event, version } = validation.data;
 
   // A tab left open may still show the notice about an older version.
-  const terms = announcedTerms();
+  const terms = termsAnnouncedTo(user);
   if (terms?.version !== version) {
     return apiError("There is no notice about this version of the Terms.", 409);
   }

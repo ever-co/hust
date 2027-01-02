@@ -46,20 +46,30 @@ function isSettled(row: TermsNoticeRow, now: Date): boolean {
 }
 
 /**
- * The notice to show this user now, or null. Reading it records nothing.
+ * The new Terms this user has to be told about, or null.
  *
  * A guest has no account yet, and an account opened after the new Terms were
  * published started with them: neither is told that something changed.
  */
-export async function pendingTermsNotice(
+export function termsAnnouncedTo(
   user: NoticeUser,
-): Promise<TermsNotice | null> {
-  const now = new Date();
+  now = new Date(),
+): AnnouncedTerms | null {
   const terms = announcedTerms(now);
   if (!terms || user.isAnonymous) return null;
 
   const startedWithNewTerms = new Date(user.createdAt) >= terms.publishedAt;
   if (startedWithNewTerms) return null;
+  return terms;
+}
+
+/** The notice to show this user now, or null. Reading it records nothing. */
+export async function pendingTermsNotice(
+  user: NoticeUser,
+): Promise<TermsNotice | null> {
+  const now = new Date();
+  const terms = termsAnnouncedTo(user, now);
+  if (!terms) return null;
 
   const [row] = await db
     .select()

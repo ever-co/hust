@@ -137,14 +137,17 @@ describe("the notice about new Terms", () => {
     expect(mockRows).toEqual([]);
   });
 
-  it("says nothing to a guest, or to an account opened with the new Terms", async () => {
+  it("says nothing to a guest, or to an account opened with the new Terms, and stores nothing for them", async () => {
     mockUser.isAnonymous = true;
     expect(await readNotice()).toBeNull();
+    expect((await answer("accept")).status).toBe(409);
 
     mockUser.isAnonymous = false;
     // The session that comes out of its cookie has the date as a string.
     mockUser.createdAt = "2030-01-31T00:00:00.000Z";
     expect(await readNotice()).toBeNull();
+    expect((await answer("shown")).status).toBe(409);
+    expect(mockRows).toEqual([]);
   });
 
   it("counts the 30 days from the first time it was on the screen", async () => {
