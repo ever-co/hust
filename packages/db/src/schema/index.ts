@@ -27,3 +27,4 @@ export { organizationAiConfigs } from "./org-ai-config";
 export { stripeWebhookEvents } from "./stripe-webhook-events";
 export { creditTransactions } from "./credit-transactions";
 export { emailAccounts, emailMessages } from "./email";
+export { termsNotices } from "./terms-notices";
