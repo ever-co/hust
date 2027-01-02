@@ -10,6 +10,7 @@ import { cn } from "@ever-hust/ui/lib/utils";
 import { ChatPanel } from "@/components/chat/chat-panel";
 import { useChatContext } from "@/components/chat/chat-context";
 import { AnonymousBanner } from "@/components/shared/anonymous-banner";
+import { TermsNotice } from "@/components/shared/terms-notice";
 
 // ---------------------------------------------------------------------------
 // Component
@@ -98,6 +99,7 @@ export function ChatShell({ children }: ChatShellProps) {
       {/* ── Canvas (page content) ─────────────────────────────── */}
       <div className="flex flex-1 flex-col overflow-hidden">
         <AnonymousBanner />
+        <TermsNotice />
         {children}
       </div>
 

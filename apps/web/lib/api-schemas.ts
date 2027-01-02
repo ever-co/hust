@@ -147,6 +147,12 @@ export const hiddenJobToggleSchema = z.object({
   jobId: z.number().int().positive().max(INT4_MAX),
 });
 
+// === Terms Notice Route ===
+export const termsNoticeEventSchema = z.object({
+  event: z.enum(["shown", "later", "accept"]),
+  version: z.string().max(20),
+});
+
 // === List limit / offset / page (query parameters) ===
 // They reach Postgres as LIMIT and OFFSET (a page as `(page - 1) * limit`), which take only whole
 // numbers in the bigint range: `1.5` or `1e19` failed there and the route answered 500. Parse them
