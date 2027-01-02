@@ -9,12 +9,13 @@ import {
   reportTermsNotice,
   reportWhenSeen,
   useTermsNotice,
+  type TermsNoticeListener,
 } from "@/hooks/use-terms-notice";
 import type { TermsNotice as Notice } from "@/lib/terms-notice";
 
 interface TermsNoticeBandProps {
   notice: Notice;
-  onChange: (notice: Notice | null) => void;
+  onChange: TermsNoticeListener;
 }
 
 function TermsNoticeBand({ notice, onChange }: TermsNoticeBandProps) {

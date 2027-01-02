@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, type Dispatch } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TermsNotice } from "../lib/terms-notice";
 import { watchOnScreen } from "../lib/watch-on-screen";
@@ -10,6 +10,9 @@ const ONE_HOUR_MS = 60 * 60 * 1000;
 
 /** What the user did with the notice: it came on their screen, they put it off, or they accepted. */
 export type TermsNoticeEvent = "shown" | "later" | "accept";
+
+/** Receives the notice to show from now on, or null for none. */
+export type TermsNoticeListener = Dispatch<TermsNotice | null>;
 
 async function requestNotice(init?: RequestInit): Promise<TermsNotice | null> {
   const res = await fetch(NOTICE_URL, init);
@@ -37,7 +40,7 @@ export function reportTermsNotice(
 export function reportWhenSeen(
   element: Element,
   version: string,
-  onAnswer: (notice: TermsNotice | null) => void,
+  onAnswer: TermsNoticeListener,
 ): () => void {
   let isGone = false;
   const stopWatching = watchOnScreen(element, () => {
