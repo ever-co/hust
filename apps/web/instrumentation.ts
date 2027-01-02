@@ -56,8 +56,16 @@ export async function register() {
   // -------------------------------------------------------------------------
   if (process.env.DATABASE_URL) {
     try {
-      const { ensureJobsColumns } = await import("@ever-hust/db/ensure-columns");
+      const { ensureJobsColumns, ensureTermsNoticesTable } =
+        await import("@ever-hust/db/ensure-columns");
       await ensureJobsColumns(process.env.DATABASE_URL);
+
+      // Only an installation that announces new Terms needs the table.
+      const { readTermsNoticeSettings } =
+        await import("./lib/terms-notice-settings");
+      if (readTermsNoticeSettings().terms) {
+        await ensureTermsNoticesTable(process.env.DATABASE_URL);
+      }
     } catch (error) {
       console.warn(
         "[db] Schema migration failed (non-fatal):",

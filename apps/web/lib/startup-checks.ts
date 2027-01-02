@@ -7,6 +7,8 @@
  * log warnings.
  */
 
+import { readTermsNoticeSettings } from "./terms-notice-settings";
+
 const LOG_PREFIX = "[startup]";
 
 // ---------------------------------------------------------------------------
@@ -102,6 +104,15 @@ function validateAiProvider(): void {
   }
 }
 
+function validateTermsNotice(): void {
+  const { invalid } = readTermsNoticeSettings();
+  if (invalid.length === 0) return;
+
+  console.warn(
+    `${LOG_PREFIX} WARNING: The notice about new Terms is off: ${invalid.join(", ")} is missing or not valid.`,
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -140,10 +151,13 @@ export function runStartupChecks(): void {
   // 3. AI provider cross-check
   validateAiProvider();
 
-  // 4. Recommended env vars — warn but continue
+  // 4. Settings of the notice about new Terms, which are on only together
+  validateTermsNotice();
+
+  // 5. Recommended env vars — warn but continue
   warnRecommendedEnvVars();
 
-  // 5. Optional env vars — informational
+  // 6. Optional env vars — informational
   logOptionalEnvVars();
 
   console.log(`${LOG_PREFIX} Startup checks passed.`);

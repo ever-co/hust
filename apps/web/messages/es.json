@@ -79,6 +79,15 @@
   "try": {
     "terms": "Al empezar, aceptas nuestros <terms>T\u00e9rminos del servicio</terms> y confirmas que has le\u00eddo nuestra <privacy>Pol\u00edtica de privacidad</privacy>."
   },
+  "termsNotice": {
+    "title": "Nuestros T\u00e9rminos del servicio han cambiado",
+    "inForce": "Tus T\u00e9rminos actuales siguen vigentes hasta que aceptes los nuevos, o hasta el {date}.",
+    "read": "Leer los nuevos T\u00e9rminos",
+    "accept": "Aceptar",
+    "accepting": "Aceptando\u2026",
+    "later": "M\u00e1s tarde",
+    "failed": "No hemos podido registrar tu aceptaci\u00f3n. Int\u00e9ntalo de nuevo."
+  },
   "landing": {
     "heroTitle": "Tu asistente de b\u00fasqueda de empleo con IA",
     "heroSubtitle": "Encuentra tu empleo ideal con ayuda de la IA. B\u00fasqueda inteligente, informaci\u00f3n salarial y recomendaciones personalizadas.",
