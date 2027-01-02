@@ -161,6 +161,22 @@ describe("runStartupChecks", () => {
     });
   });
 
+  describe("the notice about new Terms", () => {
+    it("names the setting that keeps it off when only some are valid", () => {
+      setMinimalCriticalVars();
+      process.env.TERMS_UPDATE_NOTICE_VERSION = "2.0.0";
+      process.env.TERMS_UPDATE_NOTICE_DATE = "2030-01-31";
+
+      runStartupChecks();
+
+      expect(warnSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "is off: TERMS_UPDATE_NOTICE_URL is missing or not valid",
+        ),
+      );
+    });
+  });
+
   describe("recommended environment variables", () => {
     it("warns about missing recommended vars", () => {
       setMinimalCriticalVars();
