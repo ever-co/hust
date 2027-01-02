@@ -5,9 +5,12 @@ import { useLocale } from "next-intl";
 import { useSession } from "@ever-hust/auth/client";
 import { Button } from "@ever-hust/ui/button";
 import { useAppTranslations } from "@/hooks/use-app-translations";
-import { reportTermsNotice, useTermsNotice } from "@/hooks/use-terms-notice";
+import {
+  reportTermsNotice,
+  reportWhenSeen,
+  useTermsNotice,
+} from "@/hooks/use-terms-notice";
 import type { TermsNotice as Notice } from "@/lib/terms-notice";
-import { watchOnScreen } from "@/lib/watch-on-screen";
 
 interface TermsNoticeBandProps {
   notice: Notice;
@@ -24,14 +27,7 @@ function TermsNoticeBand({ notice, onChange }: TermsNoticeBandProps) {
 
   useEffect(() => {
     if (!title.current || !isNew) return;
-
-    // The 30 days start now, so the server answers the day that counts.
-    // If this is lost, the next visit reports it again.
-    return watchOnScreen(title.current, () => {
-      reportTermsNotice("shown", version)
-        .then(onChange)
-        .catch(() => undefined);
-    });
+    return reportWhenSeen(title.current, version, onChange);
   }, [isNew, version, onChange]);
 
   const accept = async () => {
@@ -114,12 +110,15 @@ function TermsNoticeBand({ notice, onChange }: TermsNoticeBandProps) {
  */
 export function TermsNotice() {
   const { data: session } = useSession();
-  const { notice, setNotice } = useTermsNotice(session?.user?.id);
+  const userId = session?.user?.id;
+  const { notice, setNotice } = useTermsNotice(userId);
 
   // Always in the page, so that a screen reader hears the notice, or an error, when it appears.
   return (
     <div aria-live="polite" className="shrink-0">
-      {notice && <TermsNoticeBand notice={notice} onChange={setNotice} />}
+      {notice && (
+        <TermsNoticeBand key={userId} notice={notice} onChange={setNotice} />
+      )}
     </div>
   );
 }

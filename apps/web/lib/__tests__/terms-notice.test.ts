@@ -41,6 +41,7 @@ jest.mock("@ever-hust/ui/button", () => ({
 }));
 
 import { TermsNotice } from "@/components/shared/terms-notice";
+import { reportWhenSeen } from "@/hooks/use-terms-notice";
 
 const NOTICE = {
   version: "2.0.0",
@@ -158,5 +159,55 @@ describe("TermsNotice", () => {
     const [, init] = fetchMock.mock.calls[0]!;
     expect(JSON.parse(init.body)).toEqual({ event: "later", version: "2.0.0" });
     expect(render()).toBe(EMPTY);
+  });
+});
+
+describe("reportWhenSeen", () => {
+  const g = globalThis as { IntersectionObserver?: unknown };
+  const onAnswer = jest.fn();
+  const answered = { ...NOTICE, firstShownAt: "2030-02-01T10:00:00.000Z" };
+  let comeOnScreen: () => void;
+
+  beforeEach(() => {
+    onAnswer.mockReset();
+    fetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => ({ notice: answered }),
+    });
+    g.IntersectionObserver = class {
+      observe = jest.fn();
+      disconnect = jest.fn();
+      constructor(onChange: (entries: unknown[]) => void) {
+        comeOnScreen = () => onChange([{ intersectionRatio: 1 }]);
+      }
+    };
+  });
+
+  afterEach(() => {
+    delete g.IntersectionObserver;
+  });
+
+  const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+  it("hands over the day the server answers", async () => {
+    reportWhenSeen({} as Element, "2.0.0", onAnswer);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    comeOnScreen();
+    await settle();
+
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect(JSON.parse(init.body)).toEqual({ event: "shown", version: "2.0.0" });
+    expect(onAnswer).toHaveBeenCalledWith(answered);
+  });
+
+  it("ignores an answer that comes after the notice was put off", async () => {
+    const stop = reportWhenSeen({} as Element, "2.0.0", onAnswer);
+    comeOnScreen();
+    stop();
+    await settle();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(onAnswer).not.toHaveBeenCalled();
   });
 });
