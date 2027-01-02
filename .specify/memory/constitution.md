@@ -10,7 +10,7 @@ Hust is a **standalone, open, AI-native, candidate-side career operating system*
 carries a job seeker end-to-end — **find → evaluate → tailor → apply → interview →
 negotiate → track** — through a conversational split-screen app (AI chat on the left, a
 live jobs canvas on the right). The ethos is **quality over quantity** and
-**human-in-the-loop**, not spray-and-pray automation. Licence: **AGPL-3.0**.
+**human-in-the-loop**, not spray-and-pray automation. Licence: **Apache-2.0**.
 
 ## Article 2 — Standalone-First (optional Gauzy integration)
 
