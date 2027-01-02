@@ -11,7 +11,7 @@ const VERSION = "TERMS_UPDATE_NOTICE_VERSION";
 const DATE = "TERMS_UPDATE_NOTICE_DATE";
 const URL_SETTING = "TERMS_UPDATE_NOTICE_URL";
 
-const VERSION_FORMAT = /^\d+\.\d+\.\d+$/;
+const VERSION_FORMAT = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
 const DAY_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 const MOMENT_FORMAT =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
@@ -36,11 +36,8 @@ function parseMoment(value: string): Date | null {
 }
 
 function isWebAddress(value: string): boolean {
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
+  // `https:example.com` parses too, but a browser reads it as a path of this site.
+  return /^https?:\/\//i.test(value) && URL.canParse(value);
 }
 
 function read(env: Environment, name: string): string {

@@ -28,6 +28,8 @@ describe("the settings of the notice about new Terms", () => {
   it.each([
     ["TERMS_UPDATE_NOTICE_VERSION", ""],
     ["TERMS_UPDATE_NOTICE_VERSION", "two"],
+    ["TERMS_UPDATE_NOTICE_VERSION", "2.0"],
+    ["TERMS_UPDATE_NOTICE_VERSION", "2.0.123456789012345678"],
     ["TERMS_UPDATE_NOTICE_DATE", ""],
     ["TERMS_UPDATE_NOTICE_DATE", "2030-02-31"],
     ["TERMS_UPDATE_NOTICE_DATE", "2030-02-31T22:30:00Z"],
@@ -36,6 +38,8 @@ describe("the settings of the notice about new Terms", () => {
     ["TERMS_UPDATE_NOTICE_DATE", "2030-01-31T09:00:00"],
     ["TERMS_UPDATE_NOTICE_URL", "/terms"],
     ["TERMS_UPDATE_NOTICE_URL", "javascript:alert(1)"],
+    ["TERMS_UPDATE_NOTICE_URL", "https:example.com/terms"],
+    ["TERMS_UPDATE_NOTICE_URL", "https://"],
   ])("keep it off, and name the setting, when %s is %j", (name, value) => {
     expect(readTermsNoticeSettings({ ...SETTINGS, [name]: value })).toEqual({
       terms: null,
